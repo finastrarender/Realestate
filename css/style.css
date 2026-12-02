@@ -832,9 +832,9 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .booking-tabs button b{font-weight:inherit}
 .booking-card{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr) minmax(190px,230px);min-height:220px;overflow:hidden;margin:0;border:1px solid rgba(22,20,21,.08);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(22,20,21,.06)}
 #booking-list,#hub-booking-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-#company-booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-#company-booking-list>.company-bookings-heading{grid-column:1/-1;margin:28px 0 0;font-size:24px;line-height:1.2}
-#company-booking-list .company-booking-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid rgba(22,20,21,.09);border-radius:24px;background:#fff;box-shadow:0 12px 32px rgba(22,20,21,.07)}
+#company-booking-list,#hub-company-booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+#company-booking-list>.company-bookings-heading,#hub-company-booking-list>.company-bookings-heading{grid-column:1/-1;margin:28px 0 0;font-size:24px;line-height:1.2}
+#company-booking-list .company-booking-card,#hub-company-booking-list .company-booking-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid rgba(22,20,21,.09);border-radius:24px;background:#fff;box-shadow:0 12px 32px rgba(22,20,21,.07)}
 .company-booking-photo{position:relative;display:block;aspect-ratio:1.55;overflow:hidden;background:#d9dedb;color:#fff;text-decoration:none}
 .company-booking-photo::after{position:absolute;inset:30% 0 0;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.68) 100%);content:"";pointer-events:none}
 .company-booking-photo>img,.company-booking-photo>svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
@@ -853,10 +853,10 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .company-booking-facts>div{display:grid;align-content:start;gap:5px;min-width:0}
 .company-booking-facts span{color:var(--mut);font-size:10px}
 .company-booking-facts b{font:500 12px/1.35 var(--hd);overflow-wrap:anywhere}
-#company-booking-list .booking-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding:15px 0 0}
-#company-booking-list .booking-actions .btn{min-height:36px;padding:8px 12px;font-size:11px}
-@media(max-width:850px){#company-booking-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#company-booking-list{grid-template-columns:1fr;gap:14px}.company-booking-photo{aspect-ratio:1.4}.company-booking-image-copy{right:12px;bottom:14px;left:14px}.company-booking-image-copy strong{font-size:17px}.company-booking-view{display:none}.company-booking-body{padding:14px}.company-booking-facts{gap:7px}.company-booking-facts b{font-size:11px}#company-booking-list .booking-actions{gap:6px;padding-top:12px}#company-booking-list .booking-actions .btn{flex:1 1 auto}}
+#company-booking-list .booking-actions,#hub-company-booking-list .booking-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding:15px 0 0}
+#company-booking-list .booking-actions .btn,#hub-company-booking-list .booking-actions .btn{min-height:36px;padding:8px 12px;font-size:11px}
+@media(max-width:850px){#company-booking-list,#hub-company-booking-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#company-booking-list,#hub-company-booking-list{grid-template-columns:1fr;gap:14px}.company-booking-photo{aspect-ratio:1.4}.company-booking-image-copy{right:12px;bottom:14px;left:14px}.company-booking-image-copy strong{font-size:17px}.company-booking-view{display:none}.company-booking-body{padding:14px}.company-booking-facts{gap:7px}.company-booking-facts b{font-size:11px}#company-booking-list .booking-actions,#hub-company-booking-list .booking-actions{gap:6px;padding-top:12px}#company-booking-list .booking-actions .btn,#hub-company-booking-list .booking-actions .btn{flex:1 1 auto}}
 .booking-card{grid-template-columns:minmax(0,1fr);min-height:0}
 .booking-photo{height:210px;min-height:210px}
 .booking-main{padding:18px 20px}
