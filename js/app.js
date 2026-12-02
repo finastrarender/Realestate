@@ -294,17 +294,16 @@ function seedOwner(){const existing=Array.isArray(S.own)?S.own:[];if(existing.so
  mk('UK-10512','Two-bed terrace, Bedminster','Changes Requested','Unpublished',{purpose:'Buy',cat:'House',kind:'house',hue:35,price:365000,freq:null,fb:'Please upload a clearer floor plan and proof of ownership (e.g. title register or council tax bill).',hist:[{s:'Submitted',at:'18 Nov 2026, 11:00',by:'You'},{s:'Changes Requested',at:'20 Nov 2026, 16:42',by:'Reviewer'}]}),
  mk('UK-D-0007','Studio near Temple Meads','Draft','Unpublished',{hist:[{s:'Draft',at:'22 Nov 2026, 19:30',by:'You'}]}),
  mk('UK-10388','Garage with storage','Rejected','Unpublished',{cat:'Warehouse',seg:'Commercial',kind:'warehouse',hue:210,price:180,fb:'Parking-only spaces are not accepted in this category.',hist:[{s:'Submitted',at:'1 Nov 2026, 08:00',by:'You'},{s:'Rejected',at:'3 Nov 2026, 12:30',by:'Reviewer'}]})];save()}
-const GROUPS=[['all','All'],['Published','Approved'],['Pending Review','Pending'],['Rejected','Rejected'],['Changes Requested','Changes requested'],['Draft','Draft'],['Suspended','Suspended'],['Archived','Archived'],['activity','My enquiries & viewings']];
+const GROUPS=[['all','Approved'],['activity','My enquiries & viewings']];
 let dtab='all';
 const grp=l=>l.pub==='Archived'?'Archived':l.ver==='Approved'?'Published':['Submitted','Under Review'].includes(l.ver)?'Pending Review':l.ver;
 const vb=v=>({Approved:'ok','Changes Requested':'wa','Pending Review':'in',Submitted:'in','Under Review':'in',Rejected:'no',Suspended:'no',Draft:''}[v]??'');
-function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
+function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK'&&l.ver==='Approved'&&l.pub==='Published');
  const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`),companyBookings=$(`#${prefix}company-booking-list`);if(!dtabs||!dlist)return;
- const active=own.filter(l=>l.pub!=='Archived');
- dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${GROUPS.map(([k,t])=>{const n=k==='all'?active.length:k==='activity'?S.enq.length:own.filter(l=>grp(l)===k).length;return `<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`}).join('')}</select></label>`;
+ dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${GROUPS.map(([k,t])=>{const n=k==='all'?own.length:S.enq.length;return `<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`}).join('')}</select></label>`;
  $(`#${prefix}dtabs select`).onchange=e=>{dtab=e.target.value;renderDash(prefix)};
  if(dtab==='activity'){dlist.innerHTML=S.enq.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ref</th><th>Type</th><th>Property</th><th>Advertiser</th><th>Sent</th><th>Status</th></tr></thead><tbody>${S.enq.map(q=>`<tr><td>${esc(q.id)}</td><td>${q.type==='viewing'?'Viewing — '+esc(q.when):'Enquiry'}</td><td><a href="#property-${esc(q.ref.toLowerCase())}">${esc(q.title)}</a></td><td>${esc(q.to)}</td><td>${esc(q.at)}</td><td><span class="badge in">${esc(q.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No enquiries or viewing requests yet. Open a property and tap “Send enquiry”.</div>';return}
- const list=dtab==='all'?active:own.filter(l=>grp(l)===dtab);
+ const list=own;
  dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[];
   if(['Draft','Changes Requested'].includes(l.ver))acts.push(['edit','Edit & '+(l.ver==='Draft'?'submit':'resubmit')]);
   if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
@@ -389,7 +388,7 @@ function renderProfile(){const u=S.user;
   if(selected==='bookings')renderBookings($('#hub-booking-list'),$('#hub-booking-tabs'));
   if(selected==='dashboard')renderDash('hub-');
  }))}
- const profileListings=(S.own||[]).filter(l=>l.cty==='UK').length,profileBookings=S.enq.filter(q=>q.type==='viewing').length;
+ const profileListings=(S.own||[]).filter(l=>l.cty==='UK'&&l.ver==='Approved'&&l.pub==='Published').length,profileBookings=S.enq.filter(q=>q.type==='viewing').length;
  $('#profile-hero').innerHTML=`<div class="profile-avatar">${u.photo?`<img src="${u.photo}" alt="${esc(u.name)}">`:`<span>${esc((u.name||'?').trim()[0]?.toUpperCase()||'?')}</span>`}</div><div class="profile-summary"><span class="profile-kicker">NESTORA MEMBER</span><h1>${esc(u.name)}</h1><p>${esc(u.email)}${u.phone?` · ${esc(u.phone)}`:''}</p><a class="btn d s" href="#profile">Edit profile</a></div><div class="profile-stats"><div><b>${profileListings}</b><span>Listings</span></div><div><b>${profileBookings}</b><span>Viewings</span></div><div><b>${S.favs.size}</b><span>Saved homes</span></div></div>`;
  $('#profile').innerHTML=`<form class="panel" id="pf" novalidate><h3>Personal details</h3>
  <div class="co"><div class="mk" id="av" style="overflow:hidden">${u.photo?`<img src="${u.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(u.name[0])}</div><label class="btn w s" style="cursor:pointer">Change photo<input type="file" accept="image/*" id="avf" class="sr"></label></div>
