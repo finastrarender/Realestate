@@ -295,14 +295,17 @@ function seedOwner(){const existing=Array.isArray(S.own)?S.own:[];if(existing.so
  mk('UK-D-0007','Studio near Temple Meads','Draft','Unpublished',{hist:[{s:'Draft',at:'22 Nov 2026, 19:30',by:'You'}]}),
  mk('UK-10388','Garage with storage','Rejected','Unpublished',{cat:'Warehouse',seg:'Commercial',kind:'warehouse',hue:210,price:180,fb:'Parking-only spaces are not accepted in this category.',hist:[{s:'Submitted',at:'1 Nov 2026, 08:00',by:'You'},{s:'Rejected',at:'3 Nov 2026, 12:30',by:'Reviewer'}]})];save()}
 const GROUPS=[['Published','Published'],['all','All'],['Approved','Approved'],['Pending Review','Pending'],['Rejected','Rejected'],['Changes Requested','Changes requested'],['Draft','Draft'],['Suspended','Suspended'],['Archived','Archived']];
-let dtab='Published';
+let dtab='Published',dtabInitialized=false;
 const grp=l=>l.pub==='Archived'?'Archived':l.ver==='Approved'?l.pub==='Published'?'Published':'Approved':['Submitted','Under Review'].includes(l.ver)?'Pending Review':l.ver;
 const vb=v=>({Approved:'ok','Changes Requested':'wa','Pending Review':'in',Submitted:'in','Under Review':'in',Rejected:'no',Suspended:'no',Draft:''}[v]??'');
 function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`),companyBookings=$(`#${prefix}company-booking-list`);if(!dtabs||!dlist)return;
  const active=own.filter(l=>l.pub!=='Archived');
- const options=GROUPS.map(([k,t])=>({k,t,n:k==='all'?active.length:k==='Published'?own.filter(l=>l.ver==='Approved'&&l.pub==='Published').length:own.filter(l=>grp(l)===k).length})).filter(({k,n})=>k==='all'||k==='Published'||k==='Rejected'||n>0);
- if(!options.some(({k})=>k===dtab))dtab='Published';
+ const published=own.filter(l=>l.ver==='Approved'&&l.pub==='Published');
+ const options=GROUPS.map(([k,t])=>({k,t,n:k==='all'?active.length:k==='Published'?published.length:own.filter(l=>grp(l)===k).length})).filter(({k,n})=>k==='all'||k==='Published'||k==='Rejected'||n>0);
+ if(!dtabInitialized&&!published.length&&active.length)dtab='all';
+ if(!options.some(({k})=>k===dtab))dtab=published.length?'Published':active.length?'all':'Published';
+ dtabInitialized=true;
  dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${options.map(({k,t,n})=>`<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`).join('')}</select></label>`;
  $(`#${prefix}dtabs select`).onchange=e=>{dtab=e.target.value;renderDash(prefix)};
  const list=dtab==='all'?active:dtab==='Published'?own.filter(l=>l.ver==='Approved'&&l.pub==='Published'):own.filter(l=>grp(l)===dtab);
