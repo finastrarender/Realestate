@@ -44,6 +44,7 @@ body.over:not(.scrolled) .links a.on,body.over:not(.scrolled) .links a:hover{bac
 .nav{position:relative;display:flex;align-items:center;gap:20px;height:64px}
 .logo{display:flex;align-items:center;gap:9px;font:300 25px/1 var(--hd);text-decoration:none;letter-spacing:-.02em}
 .logo svg{width:28px;height:28px}
+.logo .brand-mark{display:block;width:32px;height:32px;object-fit:contain}
 .links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;font:15px var(--hd)}
 .links a{white-space:nowrap;padding:8px 10px;text-decoration:none;opacity:.78;border-radius:999px}.links a.on,.links a:hover{opacity:1;background:var(--soft)}
 .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -584,6 +585,7 @@ footer>.wrap{width:min(100% - 48px,2560px);max-width:none;padding:0;overflow:hid
 .fgrid{display:grid;grid-template-columns:minmax(400px,1.8fr) repeat(3,minmax(150px,.62fr));gap:clamp(32px,4vw,76px);min-height:300px;margin:10px;padding:72px clamp(42px,3vw,84px);background:#fff;border-radius:28px}
 .fgrid nav{display:grid;align-content:start;gap:12px;font:400 16px/1.3 var(--hd)}.fgrid nav a{text-decoration:none}.fgrid nav a:hover{color:var(--red)}
 .fgrid .logo{font-size:27px}.fgrid .logo svg{width:32px;height:32px}.fgrid>div:first-child>p{font-size:16px;line-height:1.5;margin-top:16px!important;max-width:580px!important}
+.fgrid .footer-logo{display:block;width:150px;max-width:100%;line-height:0}.fgrid .footer-logo img{display:block;width:100%;height:auto}
 .fcol-title{margin-bottom:10px;color:var(--mut);font-size:14px}
 .soc{display:flex;gap:12px;margin-top:30px}.soc a{width:56px;height:56px;border-radius:16px;border:1px solid rgba(20,20,20,.12);display:grid;place-items:center}.soc svg{width:23px;height:23px}
 .fbot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;min-height:82px;margin:0;padding:18px clamp(54px,7vw,200px);font:15px/1.4 var(--hd);color:var(--mut)}

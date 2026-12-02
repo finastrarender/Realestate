@@ -226,7 +226,7 @@ function renderProperty(ref){const l=L.find(x=>x.ref.toLowerCase()===ref)||(S.ow
    <div class="property-contact"><button class="btn" type="button" id="viewb">Schedule a viewing</button></div>
    <p class="property-fineprint">Your contact details are only shared with the advertiser when you send a request.</p>
   </div>
-  <div class="verified"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Reviewed by Nestora before publishing. Always view in person and take independent advice.</span></div>
+  <div class="verified"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Reviewed by Moveguard before publishing. Always view in person and take independent advice.</span></div>
  </aside>
  </div>
  <section class="property-related"><div class="property-related-heading"><div><span class="chip">More to explore</span><h2>Properties you may like</h2></div><a href="#search">View all properties →</a></div><div class="cards three">${similar.map(homeCard).join('')}</div></section>`;
@@ -264,7 +264,7 @@ function renderAccount(){const a=$('#auth');const back=sessionStorage.getItem?.(
   $('#otpf').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;if(e.target.code.value!==pending.code){toast('That code is not correct');return}
    S.user={name:pending.name,email:pending.email,phone:pending.phone,verified:true,photo:'',prefs:{email:true,sms:false,marketing:pending.mkt}};
    S.consent.push({what:'Terms & privacy notice accepted',at:now()});if(pending.mkt)S.consent.push({what:'Marketing emails opted in',at:now()});
-   seedOwner();notify('Welcome to Nestora','Your account is verified. You can now save favourites and list a property.');pending=null;authMode='login';save();chrome();location.hash=ret();};
+   seedOwner();notify('Welcome to Moveguard','Your account is verified. You can now save favourites and list a property.');pending=null;authMode='login';save();chrome();location.hash=ret();};
   $('#resend').onclick=()=>{pending.code=String(Math.floor(1e5+Math.random()*9e5));toast('A new code was sent');renderAccount()};return}
  if(authMode==='reset'){a.innerHTML=`<h2 style="font-size:30px">Reset password</h2><p style="color:var(--mut)">Enter your email and we'll send a one-time reset link that expires in 30 minutes.</p><form id="rf" style="display:grid;gap:14px" novalidate><label class="f">Email<input name="email" type="email" required></label><button class="btn">Send reset link</button></form><button class="btn g s" type="button" id="bk">Back to sign in</button>`;
   $('#rf').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;toast('If an account exists, a reset link is on its way');authMode='login';renderAccount()};$('#bk').onclick=()=>{authMode='login';renderAccount()};return}
@@ -394,7 +394,7 @@ function renderProfile(){const u=S.user;
   if(selected==='dashboard')renderDash('hub-');
  }))}
  const profileListings=(S.own||[]).filter(l=>l.cty==='UK'&&l.ver==='Approved'&&l.pub==='Published').length,profileBookings=S.enq.filter(q=>q.type==='viewing').length;
- $('#profile-hero').innerHTML=`<div class="profile-avatar">${u.photo?`<img src="${u.photo}" alt="${esc(u.name)}">`:`<span>${esc((u.name||'?').trim()[0]?.toUpperCase()||'?')}</span>`}</div><div class="profile-summary"><span class="profile-kicker">NESTORA MEMBER</span><h1>${esc(u.name)}</h1><p>${esc(u.email)}${u.phone?` · ${esc(u.phone)}`:''}</p><a class="btn d s" href="#profile">Edit profile</a></div><div class="profile-stats"><div><b>${profileListings}</b><span>Listings</span></div><div><b>${profileBookings}</b><span>Viewings</span></div><div><b>${S.favs.size}</b><span>Saved homes</span></div></div>`;
+ $('#profile-hero').innerHTML=`<div class="profile-avatar">${u.photo?`<img src="${u.photo}" alt="${esc(u.name)}">`:`<span>${esc((u.name||'?').trim()[0]?.toUpperCase()||'?')}</span>`}</div><div class="profile-summary"><span class="profile-kicker">MOVEGUARD MEMBER</span><h1>${esc(u.name)}</h1><p>${esc(u.email)}${u.phone?` · ${esc(u.phone)}`:''}</p><a class="btn d s" href="#profile">Edit profile</a></div><div class="profile-stats"><div><b>${profileListings}</b><span>Listings</span></div><div><b>${profileBookings}</b><span>Viewings</span></div><div><b>${S.favs.size}</b><span>Saved homes</span></div></div>`;
  $('#profile').innerHTML=`<form class="panel" id="pf" novalidate><h3>Personal details</h3>
  <div class="co"><div class="mk" id="av" style="overflow:hidden">${u.photo?`<img src="${u.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(u.name[0])}</div><label class="btn w s" style="cursor:pointer">Change photo<input type="file" accept="image/*" id="avf" class="sr"></label></div>
  <label class="f">Full name<input name="name" required value="${esc(u.name)}"></label><label class="f">Email<small>Changing this needs your password</small><input name="email" type="email" required value="${esc(u.email)}"></label><label class="f">Phone<input name="phone" value="${esc(u.phone)}"></label>
