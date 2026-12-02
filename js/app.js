@@ -309,11 +309,12 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
   if(g==='Published'&&l.pub!=='Published'&&l.pub!=='Archived')acts.push(['renew','Request renewal']);
   if(l.pub!=='Archived')acts.push(['archive','Archive']);
-  return `<div class="lrow"><div class="th">${art(l.kind,l.hue)}</div><div><b style="font:300 18px var(--hd)">${esc(l.title)}</b><p class="note">Ref ${esc(l.ref)} · ${esc(l.area)}, ${esc(l.city)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="badge ${vb(l.ver)}">Review: ${esc(l.ver)}</span><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
+  return `<article class="lrow"><div class="th">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
+  <div class="listing-card-body"><div class="listing-card-details"><p class="listing-card-ref">Ref ${esc(l.ref)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
+  <div class="listing-card-badges"><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="hist">${l.hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
-  <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
+  <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));renderCompanyBookings(companyBookings)}
 function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.push({s,at:now(),by:'You'});
  if(k==='edit'){S.draft=Object.assign({},l,{editing:ref});store.set('draft',S.draft);wstep=0;location.hash='add-property';return}
