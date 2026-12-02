@@ -304,7 +304,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  $$(`#${prefix}dtabs button`).forEach(b=>b.onclick=()=>{dtab=b.dataset.t;renderDash(prefix)});
  if(dtab==='activity'){dlist.innerHTML=S.enq.length?`<div class="scroll"><table class="stack"><thead><tr><th>Ref</th><th>Type</th><th>Property</th><th>Advertiser</th><th>Sent</th><th>Status</th></tr></thead><tbody>${S.enq.map(q=>`<tr><td>${esc(q.id)}</td><td>${q.type==='viewing'?'Viewing — '+esc(q.when):'Enquiry'}</td><td><a href="#property-${esc(q.ref.toLowerCase())}">${esc(q.title)}</a></td><td>${esc(q.to)}</td><td>${esc(q.at)}</td><td><span class="badge in">${esc(q.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No enquiries or viewing requests yet. Open a property and tap “Send enquiry”.</div>';return}
  const list=dtab==='all'?own:own.filter(l=>grp(l)===dtab);
- dlist.innerHTML=list.length?list.map(l=>{const g=grp(l),acts=[];
+ dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[];
   if(['Draft','Changes Requested'].includes(l.ver))acts.push(['edit','Edit & '+(l.ver==='Draft'?'submit':'resubmit')]);
   if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
   if(g==='Published'&&l.pub!=='Published'&&l.pub!=='Archived')acts.push(['renew','Request renewal']);
@@ -313,7 +313,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="badge ${vb(l.ver)}">Review: ${esc(l.ver)}</span><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="hist">${l.hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
-  <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div>`}).join(''):'<div class="empty">Nothing in this group.</div>';
+  <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));renderCompanyBookings(companyBookings)}
 function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.push({s,at:now(),by:'You'});
  if(k==='edit'){S.draft=Object.assign({},l,{editing:ref});store.set('draft',S.draft);wstep=0;location.hash='add-property';return}
