@@ -321,7 +321,7 @@ function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.
  if(k==='boost'){location.hash='plans';return}
  const lab={sold:l.purpose==='Rent'?'Let Agreed':'Sold',withdraw:'Withdrawn',renew:'Renewal requested',archive:'Archived'}[k];
  modal(`<div class="mtop"><h3>${k==='renew'?'Request renewal?':`Mark as ${lab}?`}</h3>${X}</div><p style="color:var(--mut)">${k==='renew'?'We will send this listing for renewal under your current plan.':'This removes the listing from public search and the map straight away.'}</p><div style="display:flex;gap:8px"><button class="btn" type="button" id="ok">Confirm</button><button class="btn g" type="button" data-close>Cancel</button></div>`);
- $('#ok').onclick=()=>{if(k==='renew'){log('Renewal requested');notify('Renewal requested',`${l.title} (${l.ref})`)}else{l.pub=lab;log(lab)}save();closeModal();renderDash();toast('Status updated')}}
+ $('#ok').onclick=()=>{if(k==='renew'){log('Renewal requested');notify('Renewal requested',`${l.title} (${l.ref})`)}else{l.pub=lab;log(lab)}save();closeModal();renderDash();renderDash('hub-');toast('Status updated')}}
 
 /* ---------- add property wizard ---------- */
 const WS=['Purpose & category','Title & description','Price','Address','Specifications','Photos','Ownership & contact','Preview & submit'];
