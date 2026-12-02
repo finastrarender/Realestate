@@ -306,7 +306,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${options.map(({k,t,n})=>`<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`).join('')}</select></label>`;
  $(`#${prefix}dtabs select`).onchange=e=>{dtab=e.target.value;renderDash(prefix)};
  const list=dtab==='all'?active:dtab==='Published'?own.filter(l=>l.ver==='Approved'&&l.pub==='Published'):own.filter(l=>grp(l)===dtab);
- dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[];
+ dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[],hist=Array.isArray(l.hist)?l.hist:[];
   if(['Draft','Changes Requested'].includes(l.ver))acts.push(['edit','Edit & '+(l.ver==='Draft'?'submit':'resubmit')]);
   if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
   if(g==='Published'&&l.pub!=='Published'&&l.pub!=='Archived')acts.push(['renew','Request renewal']);
@@ -315,7 +315,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   <div class="listing-card-body"><div class="listing-card-details"><p class="listing-card-ref">Ref ${esc(l.ref)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
   <div class="listing-card-badges"><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
-  <div class="hist">${l.hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
+  <div class="hist">${hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
   <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));
  if(prefix==='hub-')companyBookings?.replaceChildren();else renderCompanyBookings(companyBookings)}
