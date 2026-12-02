@@ -459,6 +459,8 @@ b,strong{font-weight:400}
 .dtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px}
 .dtabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;font:300 14px var(--hd);min-height:42px}
 .dtabs button.on{background:var(--ink);color:var(--bg)}
+.listing-status-filter{display:inline-flex;width:min(100%,360px)}
+.listing-status-filter select{width:100%;border-radius:999px;background-color:var(--card);cursor:pointer}
 .lrow{display:grid;grid-template-columns:120px 1fr auto;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
 .lrow .th{aspect-ratio:4/3;overflow:hidden;border-radius:10px}.lrow .th svg,.lrow .th img{width:100%;height:100%;display:block;object-fit:cover}
 .lrow .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:300px}
