@@ -316,7 +316,8 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="hist">${l.hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
   <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
- $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));renderCompanyBookings(companyBookings)}
+ $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));
+ if(prefix==='hub-')companyBookings?.replaceChildren();else renderCompanyBookings(companyBookings)}
 function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.push({s,at:now(),by:'You'});
  if(k==='edit'){S.draft=Object.assign({},l,{editing:ref});store.set('draft',S.draft);wstep=0;location.hash='add-property';return}
  if(k==='boost'){location.hash='plans';return}
