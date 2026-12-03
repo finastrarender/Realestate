@@ -325,12 +325,12 @@ textarea{min-height:110px;resize:vertical}
 .empty{padding:60px 20px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--mut)}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:800px){.maps{grid-template-columns:1fr}}
 .search-results .card{overflow:hidden;padding:0 0 14px;border:0;border-radius:0;background:color-mix(in srgb,var(--red) 6%,var(--bg));box-shadow:none}
-.search-results .img{aspect-ratio:1.45;border-radius:28px}
+.search-results .card .img{aspect-ratio:1.45;border-radius:14px}
 .search-results .tag{left:18px;top:18px;padding:9px 13px;font-size:13px}
 .search-results .tag.r{left:18px;bottom:18px;top:auto}
 .search-results .fav{top:18px;right:18px;width:44px;height:44px;box-shadow:0 5px 16px rgba(0,0,0,.08)}
 .search-results .fav svg{width:20px;height:20px}
-.search-results .t{display:block;padding:20px 16px 16px;border-bottom:1px solid var(--line)}
+.search-results .t{display:block;padding:20px 16px 16px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
 .search-results .t>div:first-child{min-width:0}
 .search-results .card h3{font-size:clamp(14px,1.3vw,18px);line-height:1.2}
 .search-results .loc{overflow:hidden;margin-top:7px;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
@@ -339,13 +339,13 @@ textarea{min-height:110px;resize:vertical}
 .search-results .price b{font-size:clamp(17px,1.7vw,21px);font-weight:500}
 .search-results .price small{display:block;font-size:12px}
 .search-results .specs{gap:8px 0;padding:14px 16px 0;font-size:12px}
-.search-results .specs span{padding:0 14px}
+.search-results .specs span{padding:0 14px;border-left-color:color-mix(in srgb,var(--line) 50%,transparent)}
 .search-results .cmp{margin:0;padding:0;font-size:12px}
 .search-results .cmp input{width:16px;height:16px}
 @media(max-width:1100px){.search-results.cards.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){
  .search-results.cards.three{grid-template-columns:1fr}
- .search-results .img{aspect-ratio:1.25;border-radius:22px}
+ .search-results .card .img{aspect-ratio:1.25;border-radius:12px}
  .search-results .fav{width:40px;height:40px;top:14px;right:14px}
  .search-results .t{padding-bottom:14px}
  .search-results .card h3{font-size:14px}
