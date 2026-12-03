@@ -1,15 +1,15 @@
 /* VOICE: calm, premium, architectural — Arvynx look for a UK property marketplace
    IDEA: an architect's portfolio where every listing is a "project" card
    PICTURE: drawn gabled timber houses under a soft sky; each listing gets its own drawn building
-   COLOUR and TYPE: white backgrounds, terracotta red accent; Poppins + Plus Jakarta Sans titles
+   COLOUR and TYPE: midnight navy surfaces, white lettering, refined blue accent; Poppins + Plus Jakarta Sans titles
    LAYOUT: pill nav, two-column big cards, full-width sections, Arvynx-style footer */
-:root{color-scheme:light;
---bg:#FAFAFA;--ink:#161415;--mut:#5f5a57;
+:root{color-scheme:dark;
+--bg:#080d18;--ink:#f4f7ff;--mut:#a6b1c5;
 --page-gutter:clamp(20px,4vw,64px);--content-max:1280px;
---sage:#FFFFFF;--khaki:#FFFFFF;--red:#C03A38;
---card:#FFFFFF;--line:rgba(22,20,21,.13);--soft:#FFFFFF;
+--sage:#101a2b;--khaki:#111d31;--red:#7898f2;
+--card:#111a2b;--line:rgba(190,207,239,.16);--soft:#0d1627;
 --hd:"Poppins",Arial,sans-serif;--title:"Plus Jakarta Sans",Arial,sans-serif;--it:"Poppins",Arial,sans-serif}
-:root[data-theme]{color-scheme:light}
+:root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 var(--hd);overflow-x:clip}
@@ -930,3 +930,104 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
  .contact-form .ck{align-items:flex-start;font-size:11px}
  .contact-submit{min-height:48px;font-size:14px}
 }
+
+/* Premium midnight-navy theme */
+body.scrolled>header{background:rgba(8,13,24,.92);border-bottom-color:var(--line);color:var(--ink)}
+body.scrolled .links a:hover{background:rgba(190,207,239,.1)}
+body.scrolled .links a.on{background:#263c65;color:#fff}
+body.scrolled .ico,body.scrolled .btn.w{background:var(--card);border-color:var(--line);color:var(--ink)}
+body.over:not(.scrolled)>header{color:#fff}
+body.over:not(.scrolled) .links a.on,body.over:not(.scrolled) .links a:hover{background:rgba(255,255,255,.12)}
+.logo .brand-mark,.footer-logo img{filter:brightness(0) invert(1)}
+.btn.d{background:#203354;color:#fff}
+.btn.g{color:var(--ink)}
+.tabs button.on,.dtabs button.on,.search-category.is-active,.seg button.on,.pager button.on{background:#263c65;color:#fff}
+.wsteps li.done i,.compare-empty-icon,.pin,.home-card .tag{background:#263c65;color:#fff}
+.pin::after{border-top-color:#263c65}
+.profile-subnav a.on{background:#263c65;color:#fff}
+.cat-card-action{background:#111a2b;color:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23a6b1c5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.hero{background:var(--bg)}
+.hero-credit{color:rgba(255,255,255,.72)}
+.owner-promo{background:#101b2e}
+.owner-promo-image::before{background:linear-gradient(90deg,#101b2e 0%,rgba(16,27,46,.8) 12%,rgba(16,27,46,0) 58%)}
+.owner-promo-copy .chip{background:rgba(120,152,242,.12);color:#dce6ff}
+.owner-promo-copy p{color:var(--mut)}
+.home-card-cta{background:#263c65}
+.home-card-cta:hover{background:#345184}
+.city-listings{background:#080d18}
+[data-view="home"]>.band.how-it-works{background:#0b1220}
+.how-panel,.how-step{border-color:var(--line);background:#111a2b;box-shadow:0 16px 40px rgba(0,0,0,.24)}
+.how-phone{border-color:#050912;background:#111a2b}
+.how-phone-top span{background:#f4f7ff}
+.how-step-icon{border-color:var(--line);background:#17243a;color:#dce6ff}
+.how-cta span{background:#dce6ff;color:#101827}
+.search-hero,.company-directory-banner,.about-benefits{background:linear-gradient(115deg,#101d32 0%,#172743 58%,#111827 100%)}
+.search-hero::after{background:linear-gradient(90deg,rgba(8,13,24,.56),rgba(8,13,24,.28) 62%,rgba(8,13,24,.08))}
+.search-hero .chip,.search-hero p,.company-directory-banner p{color:#f4f7ff}
+.filters{border-color:var(--line);background:#101a2b}
+.filter-group,.filter-amenities{border-color:var(--line)}
+.property-gallery{background:#111a2b}
+.property-advertiser{border-color:var(--line);background:#111a2b;box-shadow:none}
+.property-advertiser .mk{border-color:var(--line);background:#17243a;color:#dce6ff}
+.property-advertiser .badge{border-color:rgba(120,152,242,.25);background:#172b4c;color:#c9d8ff}
+.badge.ok{background:#173527;color:#b9edc8}
+.badge.wa{background:#3a301b;color:#f2d594}
+.badge.no{background:#3c2227;color:#ffb8be}
+.badge.in{background:#1b2b48;color:#c7d8ff}
+.listing-card-grid .lrow{border-color:var(--line);background:#111a2b;box-shadow:0 16px 38px rgba(0,0,0,.24)}
+.listing-card-status{border-color:rgba(255,255,255,.18);background:rgba(10,16,28,.84);color:#f4f7ff}
+.listing-card-status.in{background:#1b2b48;color:#c7d8ff}
+.listing-card-status.ok{background:#173527;color:#b9edc8}
+.listing-card-status.wa{background:#3a301b;color:#f2d594}
+.listing-card-status.no{background:#3c2227;color:#ffb8be}
+.fb{background:#332b18;color:#f0d48d}
+.company-about-top,.company-metrics>div,.company-listing-card,.company-booking-card{border-color:var(--line)!important;background:#111a2b!important;box-shadow:0 16px 38px rgba(0,0,0,.22)}
+.company-about-intro,.company-about-stats>div,.company-detail-overview{border-color:var(--line);background:linear-gradient(145deg,#121d30,#0d1627);box-shadow:none}
+.company-about-intro h2,.company-about-stats b,.company-metrics b,.company-listing-content h3{color:var(--ink)}
+.company-detail-hero .btn{border-color:#7898f2;background:#7898f2;color:#fff}
+.company-service>small,.company-listing-tags span,.company-booking-status{border-color:rgba(255,255,255,.18);background:rgba(9,15,27,.84);color:#f4f7ff}
+.company-listing-open{background:#263c65;color:#fff}
+.about-page-kicker{background:#111a2b;color:#c7d8ff}
+.about-page-hero h1 em{color:#a7bffb}
+.about-page-hero-image,.about-review-image,.about-performance-image{background:#111a2b}
+.about-showcase>article,.about-benefit-pair article,.about-process{border-color:var(--line);background:#111a2b}
+.about-benefit-pair article>span,.about-process-steps article,.about-pillar-card,.about-review{border-color:var(--line);background:#111a2b}
+.about-stat,.about-process-steps b{color:#9db6f5}
+.about-pillar-number,.about-review-points i{background:#1b2b48;color:#c7d8ff}
+.about-trust{border-color:var(--line);background:linear-gradient(135deg,#101d32,#121a29)}
+.about-trust-checks article{border-color:var(--line);background:#111a2b}
+.about-trust-checks small{color:#b4c8fc}
+.contact-hero{background:linear-gradient(105deg,rgba(7,13,25,.94),rgba(17,38,70,.9) 54%,rgba(22,45,79,.62)),url('../img/hero.jpg') center 54%/cover no-repeat}
+.contact-form{border-color:var(--line);background:#111a2b;color:var(--ink);box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.contact-form .f{color:var(--ink)}
+.contact-form input,.contact-form textarea{border-color:var(--line);background:#0b1322;color:var(--ink)}
+.contact-form input:focus,.contact-form textarea:focus{border-color:#7898f2;box-shadow:0 0 0 3px rgba(120,152,242,.18)}
+.contact-form .ck{color:var(--mut)}
+.contact-form .ck input{accent-color:#7898f2}
+.contact-submit{background:#7898f2!important;color:#080d18!important}
+.contact-submit:hover{background:#91aaf5!important}
+.profile-subnav,.profile-identity{border-color:var(--line);background:#111a2b}
+.profile-subnav a:hover{background:#1b2b48;color:var(--ink)}
+.profile-cover{background:radial-gradient(ellipse at 27% 100%,rgba(63,93,164,.6),transparent 39%),radial-gradient(ellipse at 78% 10%,rgba(74,108,177,.45),transparent 43%),linear-gradient(115deg,#101d32 0%,#152542 48%,#101827 100%)}
+.booking-card,#company-booking-list .company-booking-card,#hub-company-booking-list .company-booking-card{border-color:var(--line);background:#111a2b;box-shadow:0 14px 36px rgba(0,0,0,.24)}
+.booking-side{background:#0d1627}
+.booking-side>p,.booking-response{color:var(--mut)}
+.booking-info,.booking-side{border-color:var(--line)}
+.booking-status.confirmed{background:#29487b}
+.mbox:has(.booking-success){border:1px solid var(--line);background:#111a2b;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.booking-success{background-image:linear-gradient(rgba(17,26,43,.96),rgba(17,26,43,.99)),linear-gradient(90deg,rgba(120,152,242,.08) 1px,transparent 1px),linear-gradient(rgba(120,152,242,.08) 1px,transparent 1px)}
+.booking-success-close,.booking-success-details div{border-color:var(--line);background:#0d1627;color:var(--ink)}
+.booking-success-copy,.booking-success-details span,.booking-success-done{color:var(--mut)}
+.booking-success-check{border-color:#1b2b48;background:#426ec4}
+.booking-success-button{background:#7898f2;color:#080d18}
+.booking-success-button:hover{background:#91aaf5}
+footer{background:#080d18}
+footer>.wrap{border-color:var(--line);background:#0d1627;box-shadow:0 14px 38px rgba(0,0,0,.22)}
+.fgrid{background:#111a2b}
+.fgrid .soc a{border-color:var(--line)}
+.fbot{color:var(--mut)}
+.soc svg{color:#dce6ff}
+.plan.hl{background:#172743;color:#f4f7ff}
+.plan.hl .note,.plan.hl li{color:#d5def0}
+.empty,.compare-empty,.scroll{border-color:var(--line);background:linear-gradient(135deg,#0d1627,#111a2b);box-shadow:0 16px 40px rgba(0,0,0,.22)}
