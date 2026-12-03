@@ -94,8 +94,8 @@ const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.
 function specs(l){const s=[];if(l.beds)s.push(`${l.beds} bed`);if(l.baths)s.push(`${l.baths} bath`);s.push(`${l.size.toLocaleString('en-GB')} sq ft`);s.push(l.cat);if(l.furn!=='—')s.push(l.furn);return s.map(x=>`<span>${esc(x)}</span>`).join('')}
 function card(l){return `<article class="card"><div class="img" data-open="${l.ref}">${photo(l)}<span class="tag">${l.purpose==='Rent'?'To rent':'For sale'} · ${esc(l.seg)}</span>${l.featured?'<span class="tag r">Featured</span>':''}</div>
 <button class="fav ${S.favs.has(l.ref)?'on':''}" data-fav="${l.ref}" aria-label="Save ${esc(l.title)}" aria-pressed="${S.favs.has(l.ref)}">${heart}</button>
-<div class="t"><div><h3 data-open="${l.ref}">${esc(l.title)}</h3><p class="loc">${esc(l.area)}, ${esc(l.city)} · ${esc(l.code)}</p></div><div class="price"><b>${money(l.price,l.cty)}</b>${l.freq?`<small>${per(l)}</small>`:''}</div></div>
-<div class="specs">${specs(l)}</div><label class="cmp"><input type="checkbox" data-cmp="${l.ref}" ${S.cmp.has(l.ref)?'checked':''}> Compare</label></article>`}
+<div class="t"><div><h3 data-open="${l.ref}">${esc(l.title)}</h3><p class="loc">${esc(l.area)}, ${esc(l.city)} · ${esc(l.code)}</p></div></div>
+<div class="specs">${specs(l)}</div><div class="card-bottom"><div class="price"><b>${money(l.price,l.cty)}</b>${l.freq?`<small>${per(l)}</small>`:''}</div><label class="cmp"><input type="checkbox" data-cmp="${l.ref}" ${S.cmp.has(l.ref)?'checked':''}> Compare</label></div></article>`}
 function homeCard(l){
  const summary=l.desc.replace(`${l.title} in ${l.area}, ${l.city}. `,'').replace(/ Viewings by appointment\.$/,'');
  return `<article class="card home-card"><div class="img" data-open="${l.ref}">${photo(l)}<span class="tag">${l.purpose==='Rent'?'For rent':'For sale'}</span>${l.featured?'<span class="tag r">Featured</span>':''}</div>
