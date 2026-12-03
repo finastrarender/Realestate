@@ -336,7 +336,7 @@ textarea{min-height:110px;resize:vertical}
 .search-results .loc{overflow:hidden;margin-top:7px;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
 .search-results .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:12px 16px 0}
 .search-results .price{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:0;text-align:left}
-.search-results .price b{font-size:clamp(17px,1.7vw,21px);font-weight:500}
+.search-results .price b{color:var(--red);font-size:clamp(17px,1.7vw,21px);font-weight:500}
 .search-results .price small{display:block;font-size:12px}
 .search-results .specs{gap:8px 0;padding:14px 16px 0;font-size:12px}
 .search-results .specs span{padding:0 14px;border-left-color:color-mix(in srgb,var(--line) 50%,transparent)}
