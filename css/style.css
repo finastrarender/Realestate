@@ -4,7 +4,7 @@
    COLOUR and TYPE: midnight navy surfaces, white lettering, refined blue accent; Poppins + Plus Jakarta Sans titles
    LAYOUT: pill nav, two-column big cards, full-width sections, Arvynx-style footer */
 :root{color-scheme:dark;
---bg:#080d18;--ink:#f4f7ff;--mut:#a6b1c5;
+--bg:#000000;--ink:#f4f7ff;--mut:#a6b1c5;
 --page-gutter:clamp(20px,4vw,64px);--content-max:1280px;
 --sage:#101a2b;--khaki:#111d31;--red:#7898f2;
 --card:#111a2b;--line:rgba(190,207,239,.16);--soft:#0d1627;
@@ -932,7 +932,7 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 }
 
 /* Premium midnight-navy theme */
-body.scrolled>header{background:rgba(8,13,24,.92);border-bottom-color:var(--line);color:var(--ink)}
+body.scrolled>header{background:rgba(0,0,0,.92);border-bottom-color:var(--line);color:var(--ink)}
 body.scrolled .links a:hover{background:rgba(190,207,239,.1)}
 body.scrolled .links a.on{background:#263c65;color:#fff}
 body.scrolled .ico,body.scrolled .btn.w{background:var(--card);border-color:var(--line);color:var(--ink)}
@@ -955,7 +955,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .owner-promo-copy p{color:var(--mut)}
 .home-card-cta{background:#263c65}
 .home-card-cta:hover{background:#345184}
-.city-listings{background:#080d18}
+.city-listings{background:#000000}
 [data-view="home"]>.band.how-it-works{background:#0b1220}
 .how-panel,.how-step{border-color:var(--line);background:#111a2b;box-shadow:0 16px 40px rgba(0,0,0,.24)}
 .how-phone{border-color:#050912;background:#111a2b}
@@ -1022,7 +1022,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .booking-success-check{border-color:#1b2b48;background:#426ec4}
 .booking-success-button{background:#7898f2;color:#080d18}
 .booking-success-button:hover{background:#91aaf5}
-footer{background:#080d18}
+footer{background:#000000}
 footer>.wrap{border-color:var(--line);background:#0d1627;box-shadow:0 14px 38px rgba(0,0,0,.22)}
 .fgrid{background:#111a2b}
 .fgrid .soc a{border-color:var(--line)}
