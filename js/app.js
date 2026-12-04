@@ -56,10 +56,13 @@ const L=[
 ['UK-10502','UK','Buy','Residential','Plot/Land','Self-build plot with planning permission','Cotswolds','Bourton-on-the-Water','GL54 2AN','',240000,null,0,0,17400,'—',false,[],'—','Available now',null,'plot',10,0,[50,72],'2026-11-12'],
 ['UK-10510','UK','Buy','Residential','House','Suspended listing (never public)','Bath','Centre','BA1 1AA','',500000,null,3,2,1200,'Unfurnished',false,[],'Good','Available now',null,'house',10,0,[50,70],'2026-11-01','Suspended','Unpublished']
 ].map(r=>({ref:r[0],cty:r[1],purpose:r[2],seg:r[3],cat:r[4],title:r[5],city:r[6],area:r[7],code:r[8],price:r[10],freq:r[11],beds:r[12],baths:r[13],size:r[14],furn:r[15],parking:r[16],amen:r[17],cond:r[18],avail:r[19],co:r[20],kind:r[21],hue:r[22],featured:!!r[23],xy:r[24],added:r[25],ver:r[26]||'Approved',pub:r[27]||'Published',
+ dwellingType:r[0]==='UK-10421'?'Detached':r[4]==='Flat/Apartment'?'Flat':r[4]==='Plot/Land'?'Land':'',
  desc:`${r[5]} in ${r[7]}, ${r[6]}. ${r[4]==='Plot/Land'?'A level, well-drained site with road access and utilities close by.':r[3]==='Commercial'?'Well-connected premises suited to a growing business, with flexible layouts and good transport links.':'Light-filled rooms, a practical layout and easy access to schools, shops and transport.'} Viewings by appointment.`}));
 const isPublic=l=>l.ver==='Approved'&&l.pub==='Published';
 const CATS={Residential:['House','Flat/Apartment','Plot/Land'],Commercial:['Office','Retail','Warehouse','Plot/Land']};
 const ALLCATS=['House','Flat/Apartment','Plot/Land','Office','Retail','Warehouse'];
+const HOUSE_TYPES=['Detached','Semi-detached','Terraced','Park home','Bungalow'];
+const PROPERTY_TYPES=['Detached','Flat','Semi-detached','Land','Terraced','Park home','Bungalow'];
 const CAT_TILES={
  House:{image:'UK-10421.jpg',description:'Family homes and more'},
  'Flat/Apartment':{image:'UK-10458.jpg',description:'Apartments and city living'},
@@ -71,7 +74,7 @@ const CAT_TILES={
 
 /* ---------- state ---------- */
 const S={cty:'UK',user:store.get('user',null),favs:new Set(store.get('favs',[])),cmp:new Set(),own:store.get('own',null),enq:store.get('enq',[]),notes:store.get('notes',null),pays:store.get('pays',[]),draft:store.get('draft',null),
- f:{purpose:'Buy',seg:'',cat:'',q:'',code:'',min:'',max:'',freq:'',beds:'',baths:'',size:'',furn:'',parking:false,amen:[],cond:'',avail:''},sort:'rel',mode:'list',page:1,consent:store.get('consent',[])};
+ f:{purpose:'Buy',seg:'',cat:'',q:'',code:'',min:'',max:'',freq:'',bedsMin:'',bedsMax:'',bathsMin:'',bathsMax:'',types:[],size:'',furn:'',parking:false,amen:[],cond:'',avail:''},sort:'rel',mode:'list',page:1,consent:store.get('consent',[])};
 S.favs=new Set([...S.favs].filter(ref=>L.some(l=>l.ref===ref)));
 const save=()=>{store.set('cty',S.cty);store.set('user',S.user);store.set('favs',[...S.favs]);store.set('own',S.own);store.set('enq',S.enq);store.set('notes',S.notes);store.set('pays',S.pays);store.set('consent',S.consent)};
 if(!S.notes)S.notes=[];
@@ -91,7 +94,7 @@ const X='<button class="ico" data-close aria-label="Close" type="button"><svg vi
 
 /* ---------- cards ---------- */
 const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-function specs(l){const s=[];if(l.beds)s.push(`${l.beds} bed`);if(l.baths)s.push(`${l.baths} bath`);s.push(`${l.size.toLocaleString('en-GB')} sq ft`);s.push(l.cat);if(l.furn!=='—')s.push(l.furn);return s.map(x=>`<span>${esc(x)}</span>`).join('')}
+function specs(l){const s=[];if(l.beds)s.push(`${l.beds} bed`);if(l.baths)s.push(`${l.baths} bath`);s.push(`${l.size.toLocaleString('en-GB')} sq ft`);s.push(l.dwellingType||l.cat);if(l.furn!=='—')s.push(l.furn);return s.map(x=>`<span>${esc(x)}</span>`).join('')}
 function card(l){return `<article class="card"><div class="img" data-open="${l.ref}">${photo(l)}<span class="tag">${l.purpose==='Rent'?'To rent':'For sale'} · ${esc(l.seg)}</span></div>
 <button class="fav ${S.favs.has(l.ref)?'on':''}" data-fav="${l.ref}" aria-label="Save ${esc(l.title)}" aria-pressed="${S.favs.has(l.ref)}">${heart}</button>
 <div class="t"><div><h3 data-open="${l.ref}">${esc(l.title)}</h3><p class="loc">${esc(l.area)}, ${esc(l.city)} · ${esc(l.code)}</p></div></div>
@@ -137,24 +140,27 @@ $('#hsearch .tabs').addEventListener('click',e=>{const b=e.target.closest('butto
 $('#hsearch').addEventListener('submit',e=>{e.preventDefault();resetF();S.f.purpose=hp==='Rent'?'Rent':hp==='Commercial'?'':'Buy';S.f.seg=hp==='Commercial'?'Commercial':hp==='Buy'||hp==='Rent'?'':'';if(hp!=='Commercial')S.f.seg='Residential';S.f.q=$('#h-q').value.trim();S.f.cat=$('#h-cat').value;S.f.max=$('#h-max').value;location.hash='search'});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;resetF();S.f.purpose='';S.f.cat=b.dataset.cat;location.hash='search'});
 $('#city-showcase').addEventListener('click',e=>{const step=e.target.closest('[data-city-step]');if(step&&cityEntries.length){cityIndex=(cityIndex+Number(step.dataset.cityStep)+cityEntries.length)%cityEntries.length;renderCityShowcase(true);return}const b=e.target.closest('[data-city]');if(!b)return;resetF();S.f.q=b.dataset.city;location.hash='search'});
-function resetF(){S.f={purpose:'',seg:'',cat:'',q:'',code:'',min:'',max:'',freq:'',beds:'',baths:'',size:'',furn:'',parking:false,amen:[],cond:'',avail:''};S.page=1}
+function resetF(){S.f={purpose:'',seg:'',cat:'',q:'',code:'',min:'',max:'',freq:'',bedsMin:'',bedsMax:'',bathsMin:'',bathsMax:'',types:[],size:'',furn:'',parking:false,amen:[],cond:'',avail:''};S.page=1}
 
 /* ---------- search ---------- */
 function filterForm(){const f=S.f,sel=(n,opts,v)=>`<select name="${n}">${opts.map(o=>{const[val,t]=Array.isArray(o)?o:[o,o];return `<option value="${val}" ${String(v)===String(val)?'selected':''}>${t}</option>`}).join('')}</select>`;
  const group=(title,content,open=false)=>`<details class="filter-group"${open?' open':''}><summary>${title}</summary><div class="filter-group-content">${content}</div></details>`;
  const radios=(name,opts,value)=>`<div class="filter-options" role="group" aria-label="${name}">${opts.map(([val,label])=>`<label class="filter-option"><input type="radio" name="${name}" value="${esc(val)}" ${String(value)===String(val)?'checked':''}><span>${esc(label)}</span></label>`).join('')}</div>`;
+ const checks=(name,opts,values)=>`<div class="filter-options filter-type-options" role="group" aria-label="${name}">${opts.map(val=>`<label class="filter-option"><input type="checkbox" name="${name}" value="${esc(val)}" ${values.includes(val)?'checked':''}><span>${esc(val)}</span></label>`).join('')}</div>`;
+ const countOptions=blank=>[['',blank],['0','Studio'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5']];
  $('#filters').innerHTML=`<div class="filter-head"><h4>Filters</h4><button class="btn g s" type="button" id="clear">Clear all</button></div>
  <label class="filter-search"><span class="sr">Search by keyword or location</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" name="q" value="${esc(f.q)}" placeholder="Search" aria-label="Search by keyword or location"></label>
  ${group('Looking to',radios('purpose',[['','Buy or rent'],['Buy','Buy'],['Rent','Rent']],f.purpose),true)}
  ${group('Sector',radios('seg',[['','Residential & commercial'],['Residential','Residential'],['Commercial','Commercial']],f.seg))}
- ${group('Property type',radios('cat',[['','Any category'],...ALLCATS.map(c=>[c,c])],f.cat),true)}
+ ${group('Property category',radios('cat',[['','Any category'],...ALLCATS.map(c=>[c,c])],f.cat))}
+ ${group('Property type',checks('types',PROPERTY_TYPES,f.types),true)}
  ${group('Location',`<label class="f">Postcode<input name="code" value="${esc(f.code)}" placeholder="e.g. BS9 1AB"></label>`)}
  ${group('Price',`<div><span class="filter-label">Price (GBP)</span><div class="row"><input name="min" inputmode="numeric" placeholder="Min" value="${esc(f.min)}" aria-label="Minimum price"><input name="max" inputmode="numeric" placeholder="Max" value="${esc(f.max)}" aria-label="Maximum price"></div></div><label class="f">Rental frequency${sel('freq',[['','Any'],['month','Monthly'],['pw','Weekly']],f.freq)}</label>`)}
- ${group('Property details',`<div class="row"><label class="f">Bedrooms${sel('beds',[['','Any'],['1','1+'],['2','2+'],['3','3+'],['4','4+']],f.beds)}</label><label class="f">Bathrooms${sel('baths',[['','Any'],['1','1+'],['2','2+'],['3','3+']],f.baths)}</label></div><label class="f">Min floor / land area (sq ft)<input name="size" inputmode="numeric" value="${esc(f.size)}"></label>`)}
+ ${group('Property details',`<div><span class="filter-label">Bedrooms</span><div class="row">${sel('bedsMin',countOptions('No min'),f.bedsMin)}${sel('bedsMax',countOptions('No max'),f.bedsMax)}</div></div><div><span class="filter-label">Bathrooms</span><div class="row">${sel('bathsMin',countOptions('No min'),f.bathsMin)}${sel('bathsMax',countOptions('No max'),f.bathsMax)}</div></div><label class="f">Min floor / land area (sq ft)<input name="size" inputmode="numeric" value="${esc(f.size)}"></label>`)}
  ${group('More filters',`<label class="f">Furnishing${sel('furn',[['','Any'],'Furnished','Semi-furnished','Part furnished','Unfurnished'],f.furn)}</label><label class="f">Condition${sel('cond',[['','Any'],'Excellent','Good','Needs updating'],f.cond)}</label><label class="f">Availability${sel('avail',[['','Any'],['now','Available now / ready to move']],f.avail)}</label><label class="ck"><input type="checkbox" name="parking" ${f.parking?'checked':''}> Parking</label><details class="filter-amenities"><summary>Amenities</summary><div class="amen">${A.map(a=>`<label class="ck"><input type="checkbox" name="amen" value="${a}" ${f.amen.includes(a)?'checked':''}> ${a}</label>`).join('')}</div></details>`)}
  `;
  $('#clear').onclick=()=>{resetF();renderSearch()}}
-$('#filters').addEventListener('input',e=>{const t=e.target,n=t.name;if(!n)return;if(n==='amen')S.f.amen=$$('#filters [name=amen]:checked').map(x=>x.value);else if(n==='parking')S.f.parking=t.checked;else S.f[n]=t.value;S.page=1;if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='radio')results();else{clearTimeout(S.t);S.t=setTimeout(results,250)}});
+$('#filters').addEventListener('input',e=>{const t=e.target,n=t.name;if(!n)return;if(n==='amen'||n==='types')S.f[n]=$$(`#filters [name="${n}"]:checked`).map(x=>x.value);else if(n==='parking')S.f.parking=t.checked;else S.f[n]=t.value;S.page=1;if(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='radio')results();else{clearTimeout(S.t);S.t=setTimeout(results,250)}});
 $('#ftog').onclick=()=>$('#filters').classList.toggle('closed');
 $('#search-categories').addEventListener('click',e=>{const b=e.target.closest('[data-search-cat]');if(!b)return;S.f.cat=b.dataset.searchCat;S.page=1;filterForm();results()});
 $('#sort').onchange=e=>{S.sort=e.target.value;results()};
@@ -164,13 +170,14 @@ function query(){const f=S.f,q=f.q.toLowerCase();let r=L.filter(l=>isPublic(l)&&
  &&(!q||[l.title,l.city,l.area,l.desc,l.code,l.cat,...l.amen].join(' ').toLowerCase().includes(q))
  &&(!f.code||l.code.toLowerCase().replace(/\s/g,'').startsWith(f.code.toLowerCase().replace(/\s/g,'')))
  &&(!f.min||l.price>=+f.min)&&(!f.max||l.price<=+f.max)&&(!f.freq||(f.freq==='month'?['pcm','month'].includes(l.freq):l.freq===f.freq))
- &&(!f.beds||l.beds>=+f.beds)&&(!f.baths||l.baths>=+f.baths)&&(!f.size||l.size>=+f.size)&&(!f.furn||l.furn===f.furn)&&(!f.cond||l.cond===f.cond)
+ &&(!f.bedsMin||l.beds>=+f.bedsMin)&&(!f.bedsMax||l.beds<=+f.bedsMax)&&(!f.bathsMin||l.baths>=+f.bathsMin)&&(!f.bathsMax||l.baths<=+f.bathsMax)&&(!f.types.length||f.types.includes(l.dwellingType))&&(!f.size||l.size>=+f.size)&&(!f.furn||l.furn===f.furn)&&(!f.cond||l.cond===f.cond)
  &&(!f.avail||/now|ready/i.test(l.avail))&&(!f.parking||l.parking)&&f.amen.every(a=>l.amen.includes(a)));
  const s=S.sort;r.sort((a,b)=>s==='lo'?a.price-b.price:s==='hi'?b.price-a.price:s==='new'?b.added.localeCompare(a.added):(b.featured-a.featured)||b.added.localeCompare(a.added));return r}
 function results(){const r=query(),f=S.f,per=6,pages=Math.max(1,Math.ceil(r.length/per));S.page=Math.min(S.page,pages);
  $$('#search-categories [data-search-cat]').forEach(b=>b.classList.toggle('is-active',b.dataset.searchCat===f.cat));
  $('#count').textContent=`${r.length} ${r.length===1?'property':'properties'}`;
- const act=[f.purpose,f.seg,f.cat,f.q&&`“${f.q}”`,f.code,f.min&&`From ${money(f.min,S.cty)}`,f.max&&`Up to ${money(f.max,S.cty)}`,f.beds&&`${f.beds}+ bed`,f.baths&&`${f.baths}+ bath`,f.size&&`${f.size}+ sq ft`,f.furn,f.cond,f.avail&&'Available now',f.parking&&'Parking',...f.amen].filter(Boolean);
+ const range=(min,max,unit)=>min&&max?`${min}–${max} ${unit}`:min?`${min}+ ${unit}`:max?`Up to ${max} ${unit}`:'';
+ const act=[f.purpose,f.seg,f.cat,f.q&&`“${f.q}”`,f.code,f.min&&`From ${money(f.min,S.cty)}`,f.max&&`Up to ${money(f.max,S.cty)}`,range(f.bedsMin,f.bedsMax,'bed'),range(f.bathsMin,f.bathsMax,'bath'),...f.types,f.size&&`${f.size}+ sq ft`,f.furn,f.cond,f.avail&&'Available now',f.parking&&'Parking',...f.amen].filter(Boolean);
  $('#active').innerHTML=act.map(a=>`<span>${esc(a)}</span>`).join('');
  if(!r.length){$('#results').innerHTML=`<div class="empty"><h3 style="color:var(--ink)">No properties match yet</h3><p style="margin:8px 0 18px">Try widening your price range or removing a filter.</p><button class="btn" type="button" id="clr2">Clear filters</button></div>`;$('#clr2').onclick=()=>{resetF();renderSearch()};$('#pager').innerHTML='';return}
  if(S.mode==='map'){$('#pager').innerHTML='';const base=`<svg class="base" viewBox="0 0 100 105" preserveAspectRatio="none">${[...Array(9)].map((_,i)=>`<path d="M0 ${i*12+6}Q50 ${i*12+(i%2?2:10)} 100 ${i*12+6}" stroke="currentColor" opacity=".08" fill="none" stroke-width=".6"/><path d="M${i*12+6} 0Q${i*12+(i%2?2:10)} 50 ${i*12+6} 105" stroke="currentColor" opacity=".08" fill="none" stroke-width=".6"/>`).join('')}<path d="M10 90Q40 70 60 80T95 60" stroke="#8fb0c9" stroke-width="3" fill="none" opacity=".6"/></svg>`;
@@ -331,13 +338,13 @@ function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.
 /* ---------- add property wizard ---------- */
 const WS=['Purpose & category','Title & description','Price','Address','Specifications','Photos','Ownership & contact','Preview & submit'];
 let wstep=0,files=[];
-const blank=()=>({cty:'UK',purpose:'Buy',seg:'Residential',cat:'House',title:'',desc:'',price:'',freq:'',line1:'',city:'',area:'',code:'',beds:'',baths:'',size:'',furn:'Unfurnished',parking:false,cond:'Good',avail:'Available now',amen:[],doc:'',cname:S.user?.name||'',cphone:S.user?.phone||'',cemail:S.user?.email||'',decl:false});
+const blank=()=>({cty:'UK',purpose:'Buy',seg:'Residential',cat:'House',dwellingType:'',title:'',desc:'',price:'',freq:'',line1:'',city:'',area:'',code:'',beds:'',baths:'',size:'',furn:'Unfurnished',parking:false,cond:'Good',avail:'Available now',amen:[],doc:'',cname:S.user?.name||'',cphone:S.user?.phone||'',cemail:S.user?.email||'',decl:false});
 function renderWiz(){if(S.draft?.cty&&S.draft.cty!=='UK'){S.draft=null;store.set('draft',null);toast('Your saved draft was for another market. Start a new UK listing.')}if(!S.draft||!('line1' in S.draft))S.draft=Object.assign(blank(),S.draft||{});const d=S.draft;
  $('#wsteps').innerHTML=WS.map((t,i)=>`<li class="${i===wstep?'on':''} ${i<wstep?'done':''}" data-s="${i}"><i>${i<wstep?'✓':i+1}</i><span>${t}</span></li>`).join('');
  $$('#wsteps li').forEach(li=>li.onclick=()=>{if(+li.dataset.s<wstep){wstep=+li.dataset.s;renderWiz()}});
- const sel=(n,o,v)=>`<select name="${n}">${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return `<option value="${a}" ${String(v)===String(a)?'selected':''}>${b}</option>`}).join('')}</select>`;
+ const sel=(n,o,v,required=false)=>`<select name="${n}" ${required?'required':''}>${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return `<option value="${a}" ${String(v)===String(a)?'selected':''}>${b}</option>`}).join('')}</select>`;
  const body=[
- ()=>`<div class="g2"><label class="f">Purpose ${sel('purpose',[['Buy','For sale'],['Rent','For rent']],d.purpose)}</label><label class="f">Sector ${sel('seg',['Residential','Commercial'],d.seg)}</label></div><label class="f">Category ${sel('cat',CATS[d.seg],d.cat)}</label>`,
+ ()=>`<div class="g2"><label class="f">Purpose ${sel('purpose',[['Buy','For sale'],['Rent','For rent']],d.purpose)}</label><label class="f">Sector ${sel('seg',['Residential','Commercial'],d.seg)}</label></div><label class="f">Category ${sel('cat',CATS[d.seg],d.cat)}</label>${d.seg==='Residential'&&d.cat==='House'?`<label class="f">House type ${sel('dwellingType',[['','Select type'],...HOUSE_TYPES],d.dwellingType||'',true)}</label>`:''}`,
  ()=>`<label class="f">Listing title<small>Max 70 characters</small><input name="title" required maxlength="70" value="${esc(d.title)}" placeholder="e.g. Bright two-bed flat with balcony"></label><label class="f">Description<small>At least 80 characters</small><textarea name="desc" required data-re="^[\\s\\S]{80,}$" data-msg="Please write at least 80 characters." style="min-height:170px">${esc(d.desc)}</textarea></label>`,
  ()=>`<div class="g2"><label class="f">${d.purpose==='Rent'?'Rent':'Asking price'} (GBP)<input name="price" inputmode="numeric" required data-re="^\\d{2,}$" data-msg="Enter a whole number, no symbols." value="${esc(d.price)}"></label>${d.purpose==='Rent'?`<label class="f">Rental frequency ${sel('freq',[['pcm','Per month'],['pw','Per week']],d.freq||'pcm')}</label>`:''}</div><p class="note">Prices are shown in GBP.</p>`,
  ()=>`<label class="f">Address line<input name="line1" required value="${esc(d.line1)}" autocomplete="address-line1"></label><div class="g2"><label class="f">Town / city<input name="city" required value="${esc(d.city)}"></label><label class="f">Area / district<input name="area" required value="${esc(d.area)}"></label></div>
@@ -349,7 +356,7 @@ function renderWiz(){if(S.draft?.cty&&S.draft.cty!=='UK'){S.draft=null;store.set
  ()=>`<label class="f">Proof of ownership or authority to advertise<small>e.g. title register, council tax bill or landlord authority letter — PDF/JPG/PNG up to 10 MB. Kept private: only you and reviewers can see it.</small><input type="file" id="doc" accept="application/pdf,image/jpeg,image/png"></label>${d.doc?`<p class="note">Uploaded: ${esc(d.doc)}</p>`:''}
   <div class="g2"><label class="f">Contact name<input name="cname" required value="${esc(d.cname)}"></label><label class="f">Contact phone<input name="cphone" required value="${esc(d.cphone)}"></label></div><label class="f">Contact email<input name="cemail" type="email" required value="${esc(d.cemail)}"></label>`,
  ()=>`<div class="lrow" style="grid-template-columns:180px 1fr;border:0;padding:0"><div class="th">${files[0]?`<img src="${files[0].url}" alt="" style="width:100%;height:100%;object-fit:cover">`:art(d.cat==='House'?'house':d.cat==='Plot/Land'?'plot':d.cat==='Flat/Apartment'?'flat':d.cat.toLowerCase(),30)}</div>
-  <div><h3>${esc(d.title||'Untitled listing')}</h3><p class="note">${esc(d.line1)}, ${esc(d.area)}, ${esc(d.city)}, ${esc(d.code)}</p><p style="font:300 22px var(--hd);margin-top:6px">${d.price?money(d.price):'—'} ${d.purpose==='Rent'?(d.freq==='pw'?'per week':'per month'):''}</p><p class="note">${esc(d.purpose==='Rent'?'For rent':'For sale')} · ${esc(d.seg)} · ${esc(d.cat)} · ${d.beds||0} bed · ${d.baths||0} bath · ${esc(d.size)} sq ft · ${files.length} photo(s)</p></div></div>
+  <div><h3>${esc(d.title||'Untitled listing')}</h3><p class="note">${esc(d.line1)}, ${esc(d.area)}, ${esc(d.city)}, ${esc(d.code)}</p><p style="font:300 22px var(--hd);margin-top:6px">${d.price?money(d.price):'—'} ${d.purpose==='Rent'?(d.freq==='pw'?'per week':'per month'):''}</p><p class="note">${esc(d.purpose==='Rent'?'For rent':'For sale')} · ${esc(d.seg)} · ${esc(d.dwellingType||d.cat)} · ${d.beds||0} bed · ${d.baths||0} bath · ${esc(d.size)} sq ft · ${files.length} photo(s)</p></div></div>
   <p style="color:var(--mut)">${esc(d.desc)}</p>
   <label class="ck"><input type="checkbox" name="decl" required ${d.decl?'checked':''}> I declare that I own this property or am authorised by the owner to advertise it, and that the details are accurate.</label>
   <p class="note">Submitting creates a review request. Your listing stays private until an administrator approves it.</p>`][wstep]();
@@ -359,10 +366,10 @@ function renderWiz(){if(S.draft?.cty&&S.draft.cty!=='UK'){S.draft=null;store.set
  if(wstep===6)$('#doc').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>10e6){toast('File is over 10 MB');e.target.value='';return}d.doc=f.name;toast('Document uploaded privately')};
  $('#wb')&&($('#wb').onclick=()=>{grab();wstep--;renderWiz()});
  $('#wd').onclick=()=>{grab();store.set('draft',S.draft);if(!d.editing){d.editing='UK-D-'+String(Date.now()).slice(-4);(S.own=S.own||[]).unshift(Object.assign(toListing(d,d.editing),{ver:'Draft',pub:'Unpublished',hist:[{s:'Draft',at:now(),by:'You'}]}))}else{const o=S.own.find(x=>x.ref===d.editing);o&&Object.assign(o,toListing(d,o.ref,o))}save();toast('Draft saved — resume any time')};
- $('#wform [name=seg]')?.addEventListener('change',()=>{grab();d.cat=CATS[d.seg][0];renderWiz()});$('#wform [name=purpose]')?.addEventListener('change',grab)}
+ $('#wform [name=seg]')?.addEventListener('change',()=>{grab();d.cat=CATS[d.seg][0];d.dwellingType='';renderWiz()});$('#wform [name=cat]')?.addEventListener('change',()=>{grab();d.dwellingType='';renderWiz()});$('#wform [name=purpose]')?.addEventListener('change',grab)}
 function drawThumbs(){const t=$('#thumbs');if(!t)return;t.innerHTML=files.map((f,i)=>`<div>${f.p>=100?`<img src="${f.url}" alt="${esc(f.name)}">`:`<span style="position:absolute;inset:8px">${esc(f.name)}</span><div class="prog"><i style="width:${f.p}%"></i></div>`}${f.p>=100?`<button class="fav" type="button" data-rm="${i}" aria-label="Remove photo" style="width:30px;height:30px;top:6px;right:6px">×</button>`:''}</div>`).join('');$$('[data-rm]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.rm,1);drawThumbs()})}
 function grab(){const d=S.draft,f=$('#wform');f.querySelectorAll('input[name],select[name],textarea[name]').forEach(i=>{if(i.name==='amen')return;if(i.type==='checkbox')d[i.name]=i.checked;else d[i.name]=i.name==='code'?i.value.toUpperCase().trim():i.value});if(f.querySelector('[name=amen]'))d.amen=$$('#wform [name=amen]:checked').map(x=>x.value)}
-const toListing=(d,ref,o={})=>({ref,title:d.title||'Untitled listing',cty:'UK',purpose:d.purpose,seg:d.seg,cat:d.cat,city:d.city||'—',area:d.area||'—',code:d.code,price:+d.price||0,freq:d.purpose==='Rent'?(d.freq||'pcm'):null,beds:+d.beds||0,baths:+d.baths||0,size:+d.size||0,kind:d.cat==='House'?'house':d.cat==='Plot/Land'?'plot':d.cat==='Flat/Apartment'?'flat':d.cat.toLowerCase(),hue:o.hue||30,fb:'',hist:o.hist||[]});
+const toListing=(d,ref,o={})=>({ref,title:d.title||'Untitled listing',cty:'UK',purpose:d.purpose,seg:d.seg,cat:d.cat,dwellingType:d.cat==='Flat/Apartment'?'Flat':d.cat==='Plot/Land'?'Land':d.dwellingType||'',city:d.city||'—',area:d.area||'—',code:d.code,price:+d.price||0,freq:d.purpose==='Rent'?(d.freq||'pcm'):null,beds:+d.beds||0,baths:+d.baths||0,size:+d.size||0,kind:d.cat==='House'?'house':d.cat==='Plot/Land'?'plot':d.cat==='Flat/Apartment'?'flat':d.cat.toLowerCase(),hue:o.hue||30,fb:'',hist:o.hist||[]});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();if(!validate(e.target))return;grab();const d=S.draft;
  if(wstep===5&&!files.some(f=>f.p>=100)){toast('Add at least one photo (wait for uploads to finish)');return}
  if(wstep===6&&!d.doc){toast('Upload proof of ownership or authority to continue');return}
