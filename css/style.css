@@ -861,7 +861,7 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .booking-card{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr) minmax(190px,230px);min-height:220px;overflow:hidden;margin:0;border:1px solid rgba(22,20,21,.08);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(22,20,21,.06)}
 #booking-list,#hub-booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .owner-request-panel{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 12px 30px rgba(22,20,21,.045)}
-.owner-request-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 18px 16px}
+.owner-request-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px}
 .owner-request-heading h2{font:500 15px var(--hd);color:var(--ink)}
 .owner-request-heading p{margin-top:5px;color:var(--mut);font-size:11px}
 .owner-request-toolbar{display:flex;align-items:center;gap:10px}
@@ -873,8 +873,8 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .owner-request-filter select{padding:0 22px 0 8px;background-position:right 7px center;background-size:11px;font-size:10px}
 .owner-request-panel>.scroll{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .owner-viewing-table{width:100%;min-width:900px;margin:0;border-collapse:collapse;table-layout:fixed}
-.owner-viewing-table thead th{padding:11px 9px;background:rgba(0,0,0,.03);color:#686868;font-size:10px;font-weight:400;text-align:left;vertical-align:middle;white-space:nowrap}
-.owner-viewing-table tbody td{padding:11px 9px;vertical-align:middle;font-size:11px;line-height:1.4}
+.owner-viewing-table thead th{padding:20px;background:rgba(0,0,0,.03);color:#686868;font-size:10px;font-weight:400;text-align:left;vertical-align:middle;white-space:nowrap}
+.owner-viewing-table tbody td{padding:20px;vertical-align:middle;font-size:11px;line-height:1.4}
 .owner-viewing-table tbody tr:not([hidden]):hover{background:#fcfcfc}
 .owner-sort-mark{margin-left:3px;color:#929292;font-size:10px}
 .owner-requester{display:flex;min-width:0;align-items:center;gap:9px}
