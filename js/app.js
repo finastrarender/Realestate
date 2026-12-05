@@ -260,11 +260,35 @@ function renderOwnerProperty(l){
    <section class="property-section"><h2>About this property</h2><p>${esc(l.desc||'No description has been added yet.')}</p></section>
    ${l.fb?`<section class="property-section"><h2>Reviewer feedback</h2><p>${esc(l.fb)}</p></section>`:''}
    ${l.amen?.length?`<section class="property-section"><h2>Building amenities</h2><div class="property-amenities">${l.amen.map(a=>`<span>${propertyIcon(a)}${esc(a)}</span>`).join('')}</div></section>`:''}
+   <section class="property-section owner-viewing-section"><h2>Viewing requests</h2><p class="note">Manage requests for this listing.</p><div id="owner-viewing-requests">${ownerViewingRequests(l)}</div></section>
    <section class="property-section"><h2>Listing history</h2><div class="hist">${(Array.isArray(l.hist)?l.hist:[]).map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')||'No updates yet.'}</div></section>
   </main>
   <aside class="property-sidebar"><div class="property-price-card"><span class="property-eyebrow">${l.purpose==='Rent'?'Rental price':'Asking price'}</span><div class="property-price">${money(l.price||0)}${l.freq?`<small>${per(l)}</small>`:''}</div><p class="property-reference">Reference ${esc(l.ref)}</p><div class="property-breakdown"><h2>Listing status</h2><div><span>Review</span><b>${esc(l.ver||'Draft')}</b></div><div><span>Visibility</span><b>${esc(l.pub||'Unpublished')}</b></div><div><span>Property type</span><b>${esc(l.cat||'—')}</b></div></div>${sold?'<p class="note">This listing is no longer active.</p>':''}</div></aside>
  </div>`;
  $('#prop').querySelectorAll('[data-owner-action]').forEach(button=>button.onclick=()=>ownerAct(button.dataset.ownerAction,l.ref));
+ $('#owner-viewing-requests').querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
+}
+function ownerViewingRequests(l){
+ const requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
+ if(!requests.length)return'<div class="empty">No viewing requests for this listing yet.</div>';
+ return `<div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Time</th><th>Status</th><th>Message</th><th>Management</th></tr></thead><tbody>${requests.map(q=>{
+  const requester=q.name||q.requesterName||'Name not provided',contact=[q.email,q.phone].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
+  const actions=[];
+  if(q.status==='Requested')actions.push(`<button class="btn s" type="button" data-viewing-action="confirm" data-id="${esc(q.id)}">Confirm</button>`);
+  if(!['Cancelled','Completed'].includes(q.status))actions.push(`<button class="btn w s" type="button" data-viewing-action="reschedule" data-id="${esc(q.id)}">Suggest another time</button>`);
+  if(q.status==='Cancellation requested')actions.push(`<button class="btn w s" type="button" data-viewing-action="cancel" data-id="${esc(q.id)}">Approve cancellation</button>`);
+  return `<tr><td><strong>${esc(requester)}</strong><small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td>${esc(formatBookingDate(q.date))}</td><td>${esc(q.time||'To be confirmed')}</td><td><span class="badge ${q.status==='Confirmed'?'ok':''}">${esc(q.status||'Requested')}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
+ }).join('')}</tbody></table></div>`;
+}
+function ownerViewingAction(action,id,ref){
+ const q=S.enq.find(item=>item.id===id&&item.ref===ref&&item.type==='viewing'),l=(S.own||[]).find(item=>item.ref===ref);
+ if(!q||!l)return;
+ if(action==='confirm'){q.status='Confirmed';q.response='The advertiser confirmed this viewing.';notify('Viewing confirmed',`${q.title} — ${q.date}, ${q.time}.`);save();renderOwnerProperty(l);toast('Viewing confirmed');return}
+ if(action==='cancel'){q.status='Cancelled';q.response='The advertiser approved the cancellation.';notify('Viewing cancelled',`${q.title} — the advertiser approved the cancellation.`);save();renderOwnerProperty(l);toast('Cancellation approved');return}
+ if(action!=='reschedule')return;
+ const min=new Date(Date.now()+864e5).toISOString().slice(0,10);
+ modal(`<div class="mtop"><h3>Suggest a new viewing time</h3>${X}</div><form id="owner-viewing-time" style="display:grid;gap:14px" novalidate><label class="f">Date<input name="date" type="date" min="${min}" value="${esc(q.date||'')}" required></label><label class="f">Time window<select name="time"><option ${q.time==='Morning (9–12)'?'selected':''}>Morning (9–12)</option><option ${q.time==='Afternoon (12–4)'?'selected':''}>Afternoon (12–4)</option><option ${q.time==='Evening (4–7)'?'selected':''}>Evening (4–7)</option></select></label><button class="btn">Send new time</button></form>`);
+ $('#owner-viewing-time').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;const d=Object.fromEntries(new FormData(e.target));q.date=d.date;q.time=d.time;q.status='Time suggested';q.response=`The advertiser suggested ${d.date}, ${d.time}.`;notify('New viewing time suggested',`${q.title} — ${d.date}, ${d.time}.`);save();closeModal();renderOwnerProperty(l);toast('Suggested time sent')};
 }
 function enquiry(l,type){const u=S.user||{};const tm=new Date(Date.now()+864e5*2).toISOString().slice(0,10);
  modal(`<div class="mtop"><div><p class="note">${l.ref}</p><h3>${type==='viewing'?'Request a viewing':'Send an enquiry'}</h3></div>${X}</div>
@@ -277,7 +301,7 @@ function enquiry(l,type){const u=S.user||{};const tm=new Date(Date.now()+864e5*2
  <button class="btn" type="submit">${type==='viewing'?'Send viewing request':'Send enquiry'}</button></form>`);
  $('#eform').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;const d=Object.fromEntries(new FormData(e.target));
   if(type==='viewing'){
-   S.enq.unshift({id:'V'+Date.now().toString().slice(-6),type,ref:l.ref,title:l.title,to:coName(l.co),co:l.co||'',at:now(),status:'Requested',date:d.date,time:d.win,when:`${d.date}, ${d.win}`,msg:d.msg||'',mine:!!S.user});
+   S.enq.unshift({id:'V'+Date.now().toString().slice(-6),type,ref:l.ref,title:l.title,to:coName(l.co),co:l.co||'',at:now(),status:'Requested',date:d.date,time:d.win,when:`${d.date}, ${d.win}`,msg:d.msg||'',name:d.name,email:d.email,phone:d.phone,mine:!!S.user});
    notify('Viewing request sent',`${l.title} — requested for ${d.date}. The advertiser will respond to your request.`);save();closeModal();
    modal(`<section class="booking-success"><button class="ico booking-success-close" type="button" data-close aria-label="Close">×</button><div class="booking-success-check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m12 25 8 8 17-18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>Viewing request sent!</h2><p class="booking-success-copy">Your request has been sent to ${esc(coName(l.co))}. The advertiser will confirm the appointment or suggest another time.</p><div class="booking-success-details"><div><span>Property</span><b>${esc(l.title)}</b></div><div><span>Requested date</span><b>${esc(d.date)}</b></div><div><span>Time window</span><b>${esc(d.win)}</b></div></div><a class="booking-success-button" href="#bookings" data-close>View my bookings <span aria-hidden="true">→</span></a><button class="booking-success-done" type="button" data-close>Close</button></section>`);return;
   }
@@ -341,7 +365,7 @@ const listingDetails=l=>{
  return facts.map(([value,label])=>`<span><b>${esc(value)}</b><small>${esc(label)}</small></span>`).join('');
 };
 function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
- const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`),companyBookings=$(`#${prefix}company-booking-list`);if(!dtabs||!dlist)return;
+ const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`);if(!dtabs||!dlist)return;
  const published=own.filter(l=>l.ver==='Approved'&&l.pub==='Published');
  const options=GROUPS.map(([k,t])=>({k,t,n:k==='all'?own.length:k==='Published'?published.length:own.filter(l=>grp(l)===k).length})).filter(({k,n})=>k==='all'||k==='Published'||k==='Rejected'||n>0);
  if(!options.some(({k})=>k===dtab))dtab=published.length?'Published':own.length?'all':'Published';
@@ -355,8 +379,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="listing-card-specs" aria-label="Property details">${listingDetails(l)}</div></div>
   <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details</a>
-  </div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
- if(prefix==='hub-')companyBookings?.replaceChildren();else renderCompanyBookings(companyBookings)}
+  </div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>'}
 function ownerAct(k,ref){const l=(S.own||[]).find(x=>x.ref===ref);if(!l)return;const log=s=>{l.hist=Array.isArray(l.hist)?l.hist:[];l.hist.push({s,at:now(),by:'You'})};
  if(k==='edit'){S.draft=Object.assign({},l,{editing:ref});store.set('draft',S.draft);wstep=0;location.hash='add-property';return}
  if(k==='boost'){location.hash='plans';return}
@@ -472,35 +495,6 @@ function formatBookingDate(value){if(!value)return'To be confirmed';const date=n
 function bookingStartsAt(q){if(!q.date)return Number.POSITIVE_INFINITY;const slot={'Morning (9–12)':'09:00','Afternoon (12–4)':'12:00','Evening (4–7)':'16:00'}[q.time]||'09:00';return new Date(`${q.date}T${slot}:00`).getTime()}
 function rescheduleBooking(id){const q=S.enq.find(x=>x.id===id);if(!q)return;const min=new Date(Date.now()+864e5).toISOString().slice(0,10);modal(`<div class="mtop"><h3>Request a new viewing time</h3>${X}</div><form id="booking-edit" style="display:grid;gap:14px" novalidate><label class="f">Preferred date<input type="date" name="date" min="${min}" value="${esc(q.date||'')}" required></label><label class="f">Time window<select name="time"><option ${q.time==='Morning (9–12)'?'selected':''}>Morning (9–12)</option><option ${q.time==='Afternoon (12–4)'?'selected':''}>Afternoon (12–4)</option><option ${q.time==='Evening (4–7)'?'selected':''}>Evening (4–7)</option></select></label><button class="btn">Send reschedule request</button></form>`);$('#booking-edit').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;const d=Object.fromEntries(new FormData(e.target));q.date=d.date;q.time=d.time;q.when=`${d.date}, ${d.time}`;q.status='Reschedule requested';q.response='Your new preferred time has been sent to the advertiser.';notify('Reschedule requested',`${q.title} — ${q.date}, ${q.time}.`);save();closeModal();renderBookings();toast('Reschedule request sent')};}
 function cancelBooking(id){const q=S.enq.find(x=>x.id===id);if(!q)return;modal(`<div class="mtop"><h3>Cancel viewing request?</h3>${X}</div><p>Send a cancellation request to ${esc(q.to)} for <b>${esc(q.title)}</b>?</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn g" type="button" data-close>Keep booking</button><button class="btn" id="confirm-book-cancel" type="button">Send cancellation</button></div>`);$('#confirm-book-cancel').onclick=()=>{q.status='Cancellation requested';q.response='Your cancellation request has been sent to the advertiser.';notify('Cancellation requested',`${q.title} — waiting for advertiser confirmation.`);save();closeModal();renderBookings();toast('Cancellation request sent')};}
-function renderCompanyBookings(host=$('#company-booking-list')){
- if(!host)return;
- const pending=S.enq.filter(q=>q.type==='viewing'&&q.co&&!['Cancelled','Completed'].includes(q.status));
- const card=q=>{
-  const listing=L.find(x=>x.ref===q.ref),location=listing?`${listing.area}, ${listing.city}`:q.ref;
-  const statusClass=q.status==='Confirmed'?'confirmed':q.status==='Cancelled'?'cancelled':'';
-  return `<article class="booking-card company-booking-card">
-   <a class="company-booking-photo" href="#property-${esc(q.ref.toLowerCase())}" aria-label="View ${esc(q.title)}">
-    ${listing?photo(listing):'<span class="booking-photo-placeholder">⌂</span>'}
-    <span class="company-booking-status ${statusClass}">${esc(q.status)}</span>
-    <span class="company-booking-image-copy"><small>Viewing request · ${esc(q.ref)}</small><strong>${esc(q.title)}</strong><span>${esc(location)}</span></span>
-    <span class="company-booking-view">View property <span aria-hidden="true">→</span></span>
-   </a>
-   <div class="company-booking-body">
-    <div class="company-booking-facts">
-     <div><span>Viewing date</span><b>${esc(formatBookingDate(q.date))}</b></div>
-     <div><span>Time window</span><b>${esc(q.time||'To be confirmed')}</b></div>
-     <div><span>Advertiser</span><b>${esc(q.to)}</b></div>
-    </div>
-    <div class="booking-actions">${q.status==='Requested'?`<button class="btn s" data-company-confirm="${esc(q.id)}">Confirm time</button>`:''}<button class="btn g s" data-company-reschedule="${esc(q.id)}">Suggest another time</button><button class="btn g s" data-company-cancel="${esc(q.id)}">Approve cancellation</button></div>
-   </div>
-  </article>`;
- };
- host.innerHTML=`<h2 class="company-bookings-heading">Viewing requests</h2>${pending.length?pending.map(card).join(''):'<div class="empty">No company viewing requests yet.</div>'}`;
- host.querySelectorAll('[data-company-confirm]').forEach(b=>b.onclick=()=>{const q=S.enq.find(x=>x.id===b.dataset.companyConfirm);q.status='Confirmed';q.response='The advertiser confirmed this viewing.';notify('Viewing confirmed',`${q.title} — ${q.date}, ${q.time}.`);save();renderDash();toast('Viewing confirmed')});
- host.querySelectorAll('[data-company-reschedule]').forEach(b=>b.onclick=()=>companyReschedule(b.dataset.companyReschedule));
- host.querySelectorAll('[data-company-cancel]').forEach(b=>b.onclick=()=>{const q=S.enq.find(x=>x.id===b.dataset.companyCancel);q.status='Cancelled';q.response='The advertiser approved the cancellation.';notify('Viewing cancelled',`${q.title} — the advertiser approved the cancellation.`);save();renderDash();toast('Cancellation approved')});
-}
-function companyReschedule(id){const q=S.enq.find(x=>x.id===id);if(!q)return;const min=new Date(Date.now()+864e5).toISOString().slice(0,10);modal(`<div class="mtop"><h3>Suggest a new viewing time</h3>${X}</div><form id="company-time" style="display:grid;gap:14px" novalidate><label class="f">Date<input name="date" type="date" min="${min}" value="${esc(q.date||'')}" required></label><label class="f">Time window<select name="time"><option>Morning (9–12)</option><option>Afternoon (12–4)</option><option>Evening (4–7)</option></select></label><button class="btn">Send new time</button></form>`);$('#company-time').onsubmit=e=>{e.preventDefault();if(!validate(e.target))return;const d=Object.fromEntries(new FormData(e.target));q.date=d.date;q.time=d.time;q.status='Time suggested';q.response=`The advertiser suggested ${d.date}, ${d.time}.`;notify('New viewing time suggested',`${q.title} — ${d.date}, ${d.time}.`);save();closeModal();renderDash();toast('Suggested time sent')};}
 $('#markall').onclick=()=>{S.notes.forEach(n=>n.read=true);save();renderNotes()};
 
 /* ---------- plans ---------- */
