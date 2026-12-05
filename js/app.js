@@ -113,7 +113,7 @@ document.addEventListener('keydown',e=>{const o=e.target.closest?.('[data-open]'
 document.addEventListener('change',e=>{const c=e.target.closest('[data-cmp]');if(c){const r=c.dataset.cmp;if(c.checked){if(S.cmp.size>=4){c.checked=false;toast('Compare up to 4 properties');return}S.cmp.add(r)}else S.cmp.delete(r);chrome()}});
 
 /* ---------- header ---------- */
-function chrome(){const fn=S.favs.size,nn=S.notes.filter(n=>!n.read).length,bn=S.enq.filter(q=>q.type==='viewing'&&q.status!=='Cancelled').length;$('#favn').hidden=!fn;$('#favn').textContent=fn;$('#notn').hidden=!nn;$('#notn').textContent=nn;const bookn=$('#bookn');if(bookn){bookn.hidden=!bn;bookn.textContent=bn}
+function chrome(){const fn=S.favs.size,nn=S.notes.filter(n=>!n.read).length,bn=S.enq.filter(q=>q.type==='viewing'&&!q.demo&&q.status!=='Cancelled').length;$('#favn').hidden=!fn;$('#favn').textContent=fn;$('#notn').hidden=!nn;$('#notn').textContent=nn;const bookn=$('#bookn');if(bookn){bookn.hidden=!bn;bookn.textContent=bn}
  const a=$('#authbtn');if(a){if(S.user){a.textContent=S.user.name.split(' ')[0];a.href='#profile'}else{a.textContent='Sign in / Register';a.href='#account'}}
  $('#cmpbar').classList.toggle('on',S.cmp.size>0);$('#cmpn').textContent=`${S.cmp.size} selected to compare`}
 $('#burger').addEventListener('click',()=>{const o=$('#links').classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)});
@@ -261,7 +261,7 @@ function renderOwnerProperty(l){
    ${l.fb?`<section class="property-section"><h2>Reviewer feedback</h2><p>${esc(l.fb)}</p></section>`:''}
    ${l.amen?.length?`<section class="property-section"><h2>Building amenities</h2><div class="property-amenities">${l.amen.map(a=>`<span>${propertyIcon(a)}${esc(a)}</span>`).join('')}</div></section>`:''}
    <section class="property-section owner-viewing-section"><h2>Viewing requests</h2><p class="note">Manage requests for this listing.</p><div id="owner-viewing-requests">${ownerViewingRequests(l)}</div></section>
-   <section class="property-section"><h2>Listing history</h2><div class="hist">${(Array.isArray(l.hist)?l.hist:[]).map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')||'No updates yet.'}</div></section>
+   <section class="property-section owner-history-section"><h2>Listing history</h2><div class="owner-history-grid">${(Array.isArray(l.hist)?l.hist:[]).map((h,i)=>`<article class="owner-history-card"><span class="owner-history-step">${String(i+1).padStart(2,'0')}</span><div class="owner-history-copy"><span class="badge ${vb(h.s)}">${esc(h.s)}</span><span class="owner-history-date">${esc(h.at||'Date not recorded')}</span><small>By ${esc(h.by||'—')}</small></div></article>`).join('')||'<div class="empty">No listing updates yet.</div>'}</div></section>
   </main>
   <aside class="property-sidebar"><div class="property-price-card"><span class="property-eyebrow">${l.purpose==='Rent'?'Rental price':'Asking price'}</span><div class="property-price">${money(l.price||0)}${l.freq?`<small>${per(l)}</small>`:''}</div><p class="property-reference">Reference ${esc(l.ref)}</p><div class="property-breakdown"><h2>Listing status</h2><div><span>Review</span><b>${esc(l.ver||'Draft')}</b></div><div><span>Visibility</span><b>${esc(l.pub||'Unpublished')}</b></div><div><span>Property type</span><b>${esc(l.cat||'—')}</b></div></div>${sold?'<p class="note">This listing is no longer active.</p>':''}</div></aside>
  </div>`;
@@ -269,6 +269,14 @@ function renderOwnerProperty(l){
  $('#owner-viewing-requests').querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
 }
 function ownerViewingRequests(l){
+ if(l.ref==='UK-10399'&&l.title==='Garden flat in Clifton'){
+  const demoDate=days=>new Date(Date.now()+days*864e5).toISOString().slice(0,10);
+  const demos=[
+   {id:'DEMO-V-10399-1',type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Requested',date:demoDate(3),time:'Morning (9–12)',msg:'I would love to arrange a viewing. Is this time available?',name:'Alex Morgan',email:'alex.morgan@example.test',phone:'+44 7700 900123',demo:true},
+   {id:'DEMO-V-10399-2',type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Confirmed',date:demoDate(6),time:'Afternoon (12–4)',msg:'Thank you. Looking forward to viewing the flat.',name:'Sam Patel',email:'sam.patel@example.test',phone:'+44 7700 900456',demo:true}
+  ].filter(demo=>!S.enq.some(q=>q.id===demo.id));
+  if(demos.length){S.enq.unshift(...demos);save()}
+ }
  const requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
  if(!requests.length)return'<div class="empty">No viewing requests for this listing yet.</div>';
  return `<div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Time</th><th>Status</th><th>Message</th><th>Management</th></tr></thead><tbody>${requests.map(q=>{
@@ -277,7 +285,7 @@ function ownerViewingRequests(l){
   if(q.status==='Requested')actions.push(`<button class="btn s" type="button" data-viewing-action="confirm" data-id="${esc(q.id)}">Confirm</button>`);
   if(!['Cancelled','Completed'].includes(q.status))actions.push(`<button class="btn w s" type="button" data-viewing-action="reschedule" data-id="${esc(q.id)}">Suggest another time</button>`);
   if(q.status==='Cancellation requested')actions.push(`<button class="btn w s" type="button" data-viewing-action="cancel" data-id="${esc(q.id)}">Approve cancellation</button>`);
-  return `<tr><td><strong>${esc(requester)}</strong><small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td>${esc(formatBookingDate(q.date))}</td><td>${esc(q.time||'To be confirmed')}</td><td><span class="badge ${q.status==='Confirmed'?'ok':''}">${esc(q.status||'Requested')}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
+  return `<tr><td><strong>${esc(requester)}</strong>${q.demo?'<span class="owner-demo-tag">Demo request</span>':''}<small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td>${esc(formatBookingDate(q.date))}</td><td>${esc(q.time||'To be confirmed')}</td><td><span class="badge ${q.status==='Confirmed'?'ok':''}">${esc(q.status||'Requested')}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
  }).join('')}</tbody></table></div>`;
 }
 function ownerViewingAction(action,id,ref){
@@ -457,7 +465,7 @@ function renderProfile(){const u=S.user;
   if(selected==='bookings')renderBookings($('#hub-booking-list'),$('#hub-booking-tabs'));
   if(selected==='dashboard')renderDash('hub-');
  }))}
- const profileListings=(S.own||[]).filter(l=>l.cty==='UK'&&l.ver==='Approved'&&l.pub==='Published').length,profileBookings=S.enq.filter(q=>q.type==='viewing').length;
+ const profileListings=(S.own||[]).filter(l=>l.cty==='UK'&&l.ver==='Approved'&&l.pub==='Published').length,profileBookings=S.enq.filter(q=>q.type==='viewing'&&!q.demo).length;
  $('#profile-hero').innerHTML=`<div class="profile-avatar">${u.photo?`<img src="${u.photo}" alt="${esc(u.name)}">`:`<span>${esc((u.name||'?').trim()[0]?.toUpperCase()||'?')}</span>`}</div><div class="profile-summary"><span class="profile-kicker">MOVEGUARD MEMBER</span><h1>${esc(u.name)}</h1><p>${esc(u.email)}${u.phone?` · ${esc(u.phone)}`:''}</p><a class="btn d s" href="#profile">Edit profile</a></div><div class="profile-stats"><div><b>${profileListings}</b><span>Listings</span></div><div><b>${profileBookings}</b><span>Viewings</span></div><div><b>${S.favs.size}</b><span>Saved homes</span></div></div>`;
  $('#profile').innerHTML=`<form class="panel" id="pf" novalidate><h3>Personal details</h3>
  <div class="co"><div class="mk" id="av" style="overflow:hidden">${u.photo?`<img src="${u.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(u.name[0])}</div><label class="btn w s" style="cursor:pointer">Change photo<input type="file" accept="image/*" id="avf" class="sr"></label></div>
@@ -479,13 +487,19 @@ function renderNotes(){$('#nlist').innerHTML=S.notes.length?S.notes.map((n,i)=>`
 let bookingsTab='upcoming';
 function renderBookings(host=$('#booking-list'),tabs=$('#booking-tabs')){
  if(!host||!tabs)return;
- const qs=S.enq.filter(q=>q.type==='viewing');
+ const qs=S.enq.filter(q=>q.type==='viewing'&&!q.demo);
  const canCancel=q=>q.status!=='Cancelled'&&q.status!=='Cancellation requested'&&bookingStartsAt(q)-Date.now()>3*60*60*1000;
  const upcoming=qs.filter(q=>q.status!=='Cancelled'&&bookingStartsAt(q)>=Date.now()).sort((a,b)=>bookingStartsAt(a)-bookingStartsAt(b));
  const past=qs.filter(q=>q.status==='Cancelled'||bookingStartsAt(q)<Date.now()).sort((a,b)=>bookingStartsAt(b)-bookingStartsAt(a));
  tabs.innerHTML=`<button type="button" role="tab" aria-selected="${bookingsTab==='upcoming'}" class="${bookingsTab==='upcoming'?'on':''}" data-book-tab="upcoming">Upcoming <b>(${upcoming.length})</b></button><button type="button" role="tab" aria-selected="${bookingsTab==='past'}" class="${bookingsTab==='past'?'on':''}" data-book-tab="past">Past &amp; cancelled <b>(${past.length})</b></button>`;
  const list=bookingsTab==='upcoming'?upcoming:past;
- const card=q=>{const l=L.find(x=>x.ref===q.ref),status=q.status==='Cancelled'?'Cancelled':q.status==='Requested'?'Requested':q.status;const cancelAt=new Date(bookingStartsAt(q)-3*60*60*1000);const cancelText=Number.isFinite(cancelAt.getTime())?`Cancellation available until ${cancelAt.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Free cancellation until 3 hours before';return `<article class="booking-card"><a class="booking-photo" href="#property-${esc(q.ref.toLowerCase())}" aria-label="View ${esc(q.title)}">${l?photo(l):'<span class="booking-photo-placeholder">⌂</span>'}<span class="booking-status ${status==='Cancelled'?'cancelled':status==='Confirmed'?'confirmed':''}">${esc(status)}</span></a><div class="booking-main"><div class="booking-ident"><span>▱ Booking ID: <b>#${esc(q.id)}</b></span><span>▱ Requested: <b>${esc(q.at)}</b></span></div><h2>${esc(q.title)}</h2><p class="booking-location">${esc(l?`${l.area}, ${l.city}`:q.ref)}</p><div class="booking-info"><div><span>Viewing date</span><b>${esc(formatBookingDate(q.date))}</b></div><div><span>Time window</span><b>${esc(q.time||'To be confirmed')}</b></div><div><span>Advertiser</span><b>${esc(q.to)}</b></div></div>${q.response?`<p class="booking-response">${esc(q.response)}</p>`:q.status==='Requested'?'<p class="booking-response">Waiting for the advertiser to confirm your request.</p>':''}</div><aside class="booking-side"><p>◷ &nbsp; ${esc(q.time||'Time to be confirmed')}</p><p>◇ &nbsp; ${esc(cancelText)}</p><div class="booking-side-actions">${q.status!=='Cancelled'?`<button class="btn g s" type="button" data-book-reschedule="${esc(q.id)}">Reschedule</button>${canCancel(q)?`<button class="btn g s" type="button" data-book-cancel="${esc(q.id)}">Cancel booking</button>`:''}`:''}<a class="btn d s" href="#property-${esc(q.ref.toLowerCase())}">View details</a></div></aside></article>`};
+ const card=q=>{
+  const l=L.find(x=>x.ref===q.ref),status=q.status==='Cancelled'?'Cancelled':q.status==='Requested'?'Requested':q.status;
+  const cancelAt=new Date(bookingStartsAt(q)-3*60*60*1000),cancelText=Number.isFinite(cancelAt.getTime())?`Cancellation available until ${cancelAt.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Free cancellation until 3 hours before';
+  const cancellationHint=canCancel(q)?`<p class="booking-cancel-hint">◇ &nbsp; ${esc(cancelText)}</p>`:'';
+  const actions=q.status==='Cancelled'?'':`<div class="booking-side-actions"><button class="btn d s" type="button" data-book-reschedule="${esc(q.id)}">Reschedule</button>${canCancel(q)?`<button class="btn g s" type="button" data-book-cancel="${esc(q.id)}">Cancel booking</button>`:''}${cancellationHint}</div>`;
+  return `<article class="booking-card"><a class="booking-photo" href="#property-${esc(q.ref.toLowerCase())}" aria-label="View ${esc(q.title)}">${l?photo(l):'<span class="booking-photo-placeholder">⌂</span>'}<span class="booking-status ${status==='Cancelled'?'cancelled':status==='Confirmed'?'confirmed':''}">${esc(status)}</span></a><div class="booking-main"><div class="booking-ident"><span>▱ Booking ID: <b>#${esc(q.id)}</b></span><span>▱ Requested: <b>${esc(q.at)}</b></span></div><h2>${esc(q.title)}</h2><p class="booking-location">${esc(l?`${l.area}, ${l.city}`:q.ref)}</p><div class="booking-info"><div><span>Viewing date</span><b>${esc(formatBookingDate(q.date))}</b></div><div><span>Time window</span><b>${esc(q.time||'To be confirmed')}</b></div><div><span>Advertiser</span><b>${esc(q.to)}</b></div></div>${q.response?`<p class="booking-response">${esc(q.response)}</p>`:q.status==='Requested'?'<p class="booking-response">Waiting for the advertiser to confirm your request.</p>':''}</div><aside class="booking-side">${actions}</aside></article>`;
+ };
  host.innerHTML=list.length?list.map(card).join(''):`<div class="empty">${bookingsTab==='upcoming'?'No upcoming bookings yet. Schedule a viewing from any property page.':'No past or cancelled bookings yet.'}</div>`;
  tabs.querySelectorAll('[data-book-tab]').forEach(b=>b.onclick=()=>{bookingsTab=b.dataset.bookTab;renderBookings()});
  host.querySelectorAll('[data-book-reschedule]').forEach(b=>b.onclick=()=>rescheduleBooking(b.dataset.bookReschedule));
