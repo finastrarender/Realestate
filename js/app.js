@@ -351,7 +351,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{
   return `<article class="lrow"><div class="th" data-open="${esc(l.ref)}" role="link" tabindex="0" aria-label="View details for ${esc(l.title)}">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(ownerStatus(l))}">${esc(ownerStatus(l))}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
   <div class="listing-card-body"><div class="listing-card-details"><p class="listing-card-ref">Ref ${esc(l.ref)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
-  <div class="listing-card-badges"><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
+  ${l.boost?'<div class="listing-card-badges"><span class="badge wa">Featured boost</span></div>':''}
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="listing-card-specs" aria-label="Property details">${listingDetails(l)}</div></div>
   <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details <span aria-hidden="true">→</span></a>
