@@ -354,7 +354,7 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
   ${l.boost?'<div class="listing-card-badges"><span class="badge wa">Featured boost</span></div>':''}
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="listing-card-specs" aria-label="Property details">${listingDetails(l)}</div></div>
-  <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details <span aria-hidden="true">→</span></a>
+  <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details</a>
   </div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  if(prefix==='hub-')companyBookings?.replaceChildren();else renderCompanyBookings(companyBookings)}
 function ownerAct(k,ref){const l=(S.own||[]).find(x=>x.ref===ref);if(!l)return;const log=s=>{l.hist=Array.isArray(l.hist)?l.hist:[];l.hist.push({s,at:now(),by:'You'})};
