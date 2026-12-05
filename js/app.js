@@ -269,15 +269,16 @@ function renderOwnerProperty(l){
  $('#owner-viewing-requests').querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
 }
 function ownerViewingRequests(l){
- if(l.ref==='UK-10399'&&l.title==='Garden flat in Clifton'){
+ let requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
+ if(!requests.length){
   const demoDate=days=>new Date(Date.now()+days*864e5).toISOString().slice(0,10);
   const demos=[
-   {id:'DEMO-V-10399-1',type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Requested',date:demoDate(3),time:'Morning (9–12)',msg:'I would love to arrange a viewing. Is this time available?',name:'Alex Morgan',email:'alex.morgan@example.test',phone:'+44 7700 900123',demo:true},
-   {id:'DEMO-V-10399-2',type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Confirmed',date:demoDate(6),time:'Afternoon (12–4)',msg:'Thank you. Looking forward to viewing the flat.',name:'Sam Patel',email:'sam.patel@example.test',phone:'+44 7700 900456',demo:true}
+   {id:`DEMO-V-${l.ref}-1`,type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Requested',date:demoDate(3),time:'Morning (9–12)',msg:'I would love to arrange a viewing. Is this time available?',name:'Alex Morgan',email:'alex.morgan@example.test',phone:'+44 7700 900123',demo:true},
+   {id:`DEMO-V-${l.ref}-2`,type:'viewing',ref:l.ref,title:l.title,to:'Private owner',at:'Demo request',status:'Confirmed',date:demoDate(6),time:'Afternoon (12–4)',msg:'Thank you. Looking forward to viewing the property.',name:'Sam Patel',email:'sam.patel@example.test',phone:'+44 7700 900456',demo:true}
   ].filter(demo=>!S.enq.some(q=>q.id===demo.id));
   if(demos.length){S.enq.unshift(...demos);save()}
+  requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
  }
- const requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
  if(!requests.length)return'<div class="empty">No viewing requests for this listing yet.</div>';
  return `<div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Time</th><th>Status</th><th>Message</th><th>Management</th></tr></thead><tbody>${requests.map(q=>{
   const requester=q.name||q.requesterName||'Name not provided',contact=[q.email,q.phone].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
