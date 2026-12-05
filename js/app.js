@@ -260,7 +260,7 @@ function renderOwnerProperty(l){
    <section class="property-section"><h2>About this property</h2><p>${esc(l.desc||'No description has been added yet.')}</p></section>
    ${l.fb?`<section class="property-section"><h2>Reviewer feedback</h2><p>${esc(l.fb)}</p></section>`:''}
    ${l.amen?.length?`<section class="property-section"><h2>Building amenities</h2><div class="property-amenities">${l.amen.map(a=>`<span>${propertyIcon(a)}${esc(a)}</span>`).join('')}</div></section>`:''}
-   <section class="property-section owner-viewing-section"><h2>Viewing requests</h2><p class="note">Manage requests for this listing.</p><div id="owner-viewing-requests"></div></section>
+   <section class="property-section owner-viewing-section"><div id="owner-viewing-requests"></div></section>
    <section class="property-section owner-history-section"><h2>Listing history</h2><div class="owner-history-grid">${(Array.isArray(l.hist)?l.hist:[]).map((h,i)=>`<article class="owner-history-card"><span class="owner-history-step">${String(i+1).padStart(2,'0')}</span><div class="owner-history-copy"><span class="badge ${vb(h.s)}">${esc(h.s)}</span><span class="owner-history-date">${esc(h.at||'Date not recorded')}</span><small>By ${esc(h.by||'—')}</small></div></article>`).join('')||'<div class="empty">No listing updates yet.</div>'}</div></section>
   </main>
   <aside class="property-sidebar"><div class="property-price-card"><span class="property-eyebrow">${l.purpose==='Rent'?'Rental price':'Asking price'}</span><div class="property-price">${money(l.price||0)}${l.freq?`<small>${per(l)}</small>`:''}</div><p class="property-reference">Reference ${esc(l.ref)}</p><div class="property-breakdown"><h2>Listing status</h2><div><span>Review</span><b>${esc(l.ver||'Draft')}</b></div><div><span>Visibility</span><b>${esc(l.pub||'Unpublished')}</b></div><div><span>Property type</span><b>${esc(l.cat||'—')}</b></div></div>${sold?'<p class="note">This listing is no longer active.</p>':''}</div></aside>
@@ -285,34 +285,41 @@ function renderOwnerViewingTable(l){
  const root=$('#owner-viewing-requests'),requests=ownerViewingRequests(l);
  const statuses=[...new Set(requests.map(q=>q.status||'Requested'))];
  const rows=requests.map(q=>{
-  const requester=q.name||q.requesterName||'Name not provided',contact=[q.email,q.phone].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
+  const requester=q.name||q.requesterName||'Name not provided',initials=requester.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'?';
   const status=q.status||'Requested';
   const actions=[];
-  if(q.status==='Requested')actions.push(`<button class="btn s" type="button" data-viewing-action="confirm" data-id="${esc(q.id)}">Confirm</button>`);
-  if(!['Cancelled','Completed'].includes(q.status))actions.push(`<button class="btn w s" type="button" data-viewing-action="reschedule" data-id="${esc(q.id)}">Suggest another time</button>`);
-  if(q.status==='Cancellation requested')actions.push(`<button class="btn w s" type="button" data-viewing-action="cancel" data-id="${esc(q.id)}">Approve cancellation</button>`);
+  const iconButton=(action,label,path)=>`<button class="owner-request-icon" type="button" data-viewing-action="${action}" data-id="${esc(q.id)}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg></button>`;
+  if(q.status==='Requested')actions.push(iconButton('confirm','Confirm request','<path d="m5 12 4 4L19 6"/>'));
+  if(!['Cancelled','Completed'].includes(q.status))actions.push(iconButton('reschedule','Suggest another time','<path d="m14 5 5 5M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16z"/>'));
+  if(q.status==='Cancellation requested')actions.push(iconButton('cancel','Approve cancellation','<path d="m6 6 12 12M18 6 6 18"/>'));
   const searchable=[requester,q.email,q.phone,q.date,q.time,status,q.msg].filter(Boolean).join(' ').toLowerCase();
-  return `<tr data-status="${esc(status)}" data-search="${esc(searchable)}"><td><strong>${esc(requester)}</strong>${q.demo?'<span class="owner-demo-tag">Demo request</span>':''}<small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td><strong>${esc(formatBookingDate(q.date))}</strong><small class="owner-viewing-contact">${esc(q.time||'To be confirmed')}</small></td><td><span class="badge ${status==='Confirmed'?'ok':''}">${esc(status)}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
+  return `<tr data-status="${esc(status)}" data-search="${esc(searchable)}"><td class="owner-request-select-cell"><input type="checkbox" data-request-select aria-label="Select request from ${esc(requester)}"></td><td><div class="owner-requester"><span class="owner-requester-avatar">${esc(initials)}</span><div><strong>${esc(requester)}</strong>${q.demo?'<span class="owner-demo-tag">Demo</span>':''}<small>${esc(q.phone||'Phone not provided')}</small></div></div></td><td>${esc(q.email||'—')}</td><td><strong>${esc(formatBookingDate(q.date))}</strong><small class="owner-request-viewing-time">${esc(q.time||'To be confirmed')}</small></td><td><span class="badge ${status==='Confirmed'?'ok':status==='Requested'?'in':''}">${esc(status)}</span></td><td class="owner-request-message" title="${esc(q.msg||'')}">${esc(q.msg||'—')}</td><td><div class="owner-request-row-actions">${actions.join('')||'—'}</div></td></tr>`;
  }).join('');
- root.innerHTML=`<div class="owner-request-panel"><div class="owner-request-toolbar"><label class="owner-request-search"><span class="sr">Search viewing requests</span><input type="search" data-request-search placeholder="Search requests"></label><label class="owner-request-filter"><span class="sr">Filter by status</span><select data-request-status><option value="all">All statuses</option>${statuses.map(status=>`<option value="${esc(status)}">${esc(status)}</option>`).join('')}</select></label></div><div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Status</th><th>Message</th><th>Actions</th></tr></thead><tbody>${rows}<tr data-request-empty hidden><td colspan="5">No requests match your search.</td></tr></tbody></table></div><div class="owner-request-pagination"><span data-request-count></span><div class="owner-request-pages"><button class="btn w s" type="button" data-request-prev disabled>Previous</button><span data-request-page></span><button class="btn w s" type="button" data-request-next disabled>Next</button></div></div></div>`;
+ root.innerHTML=`<div class="owner-request-panel"><div class="owner-request-header"><div class="owner-request-heading"><h2>Viewing requests</h2><p>Manage requests for this listing.</p></div><div class="owner-request-toolbar"><label class="owner-request-search"><span class="sr">Search viewing requests</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" data-request-search placeholder="Search"></label><label class="owner-request-filter"><span class="sr">Filter by status</span><select data-request-status><option value="all">Status · All</option>${statuses.map(status=>`<option value="${esc(status)}">${esc(status)}</option>`).join('')}</select></label></div></div><div class="scroll"><table class="owner-viewing-table"><colgroup><col style="width:36px"><col style="width:180px"><col style="width:180px"><col style="width:125px"><col style="width:100px"><col style="width:200px"><col style="width:70px"></colgroup><thead><tr><th class="owner-request-select-cell"><input type="checkbox" data-request-select-all aria-label="Select visible requests"></th><th>Requester <span class="owner-sort-mark">↕</span></th><th>Email <span class="owner-sort-mark">↕</span></th><th>Viewing date <span class="owner-sort-mark">↕</span></th><th>Status <span class="owner-sort-mark">↕</span></th><th>Message</th><th aria-label="Management"></th></tr></thead><tbody>${rows}<tr data-request-empty hidden><td colspan="7">No requests match your search.</td></tr></tbody></table></div><div class="owner-request-pagination"><div class="owner-request-pages"><button class="owner-page-button" type="button" data-request-prev disabled>Previous</button><button class="owner-page-button" type="button" data-request-next disabled>Next</button></div><div class="owner-request-page-controls"><label><span class="sr">Rows per page</span><select data-request-page-size><option value="10">10 per page</option><option value="20">20 per page</option><option value="50">50 per page</option></select></label><span data-request-page></span></div></div></div>`;
  const search=root.querySelector('[data-request-search]'),filter=root.querySelector('[data-request-status]');
- const bodyRows=[...root.querySelectorAll('tbody tr[data-status]')],emptyRow=root.querySelector('[data-request-empty]'),count=root.querySelector('[data-request-count]'),pageLabel=root.querySelector('[data-request-page]'),previous=root.querySelector('[data-request-prev]'),next=root.querySelector('[data-request-next]');
+ const bodyRows=[...root.querySelectorAll('tbody tr[data-status]')],emptyRow=root.querySelector('[data-request-empty]'),pageLabel=root.querySelector('[data-request-page]'),previous=root.querySelector('[data-request-prev]'),next=root.querySelector('[data-request-next]'),pageSizeSelect=root.querySelector('[data-request-page-size]'),selectAll=root.querySelector('[data-request-select-all]');
  let page=0;
  const update=()=>{
   const query=search.value.trim().toLowerCase(),selected=filter.value;
   const matching=bodyRows.filter(row=>(!query||row.dataset.search.includes(query))&&(selected==='all'||row.dataset.status===selected));
-  const pageCount=Math.max(1,Math.ceil(matching.length/10));page=Math.min(page,pageCount-1);
-  const visible=new Set(matching.slice(page*10,(page+1)*10));
+  const pageSize=Number(pageSizeSelect.value),pageCount=Math.max(1,Math.ceil(matching.length/pageSize));page=Math.min(page,pageCount-1);
+  const visible=new Set(matching.slice(page*pageSize,(page+1)*pageSize));
   bodyRows.forEach(row=>row.hidden=!visible.has(row));
   emptyRow.hidden=matching.length>0;
-  count.textContent=matching.length?`Showing ${page*10+1}–${Math.min((page+1)*10,matching.length)} of ${matching.length} requests`:'No requests match your search.';
   pageLabel.textContent=`Page ${page+1} of ${pageCount}`;
   previous.disabled=page===0;next.disabled=page>=pageCount-1;
+  const visibleChecks=matching.filter(row=>visible.has(row)).map(row=>row.querySelector('[data-request-select]'));
+  const selectedCount=visibleChecks.filter(checkbox=>checkbox.checked).length;
+  selectAll.checked=visibleChecks.length>0&&selectedCount===visibleChecks.length;
+  selectAll.indeterminate=selectedCount>0&&selectedCount<visibleChecks.length;
  };
  search.oninput=()=>{page=0;update()};
  filter.onchange=()=>{page=0;update()};
+ pageSizeSelect.onchange=()=>{page=0;update()};
  previous.onclick=()=>{page--;update()};
  next.onclick=()=>{page++;update()};
+ selectAll.onchange=()=>{bodyRows.filter(row=>!row.hidden).forEach(row=>row.querySelector('[data-request-select]').checked=selectAll.checked);update()};
+ root.querySelectorAll('[data-request-select]').forEach(checkbox=>checkbox.onchange=update);
  root.querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
  update();
 }
