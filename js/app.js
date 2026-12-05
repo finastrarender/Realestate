@@ -247,12 +247,12 @@ function renderOwnerProperty(l){
  const sold=['Sold','Let Agreed','Withdrawn'].includes(l.pub);
  const facts=[['Bedrooms',l.beds||'—'],['Bathrooms',l.baths||'—'],['Floor area',l.size?`${Number(l.size).toLocaleString('en-GB')} sq ft`:'—'],['Availability',l.avail||'—'],['Condition',l.cond||'—']];
  const actions=[`<button class="btn s" type="button" data-owner-action="edit">Edit listing</button>`];
- if(l.ver==='Approved'&&l.pub==='Published')actions.push(`<button class="btn w s" type="button" data-owner-action="sold">${l.purpose==='Rent'?'Mark let agreed':'Mark sold'}</button>`);
+ if(!sold)actions.push(`<button class="btn w s" type="button" data-owner-action="sold">${l.purpose==='Rent'?'Mark let agreed':'Mark sold'}</button>`);
  actions.push(`<button class="btn w s" type="button" data-owner-action="delete">Delete listing</button>`);
  $('#prop').innerHTML=`<div class="property-layout owner-property-layout">
   <main class="property-main">
    <div class="property-toolbar"><a href="#dashboard">← Back to my listings</a><div class="property-actions">${actions.join('')}</div></div>
-   <div class="property-gallery owner-property-gallery">${art(l.kind||'house',l.hue||30)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span></div>
+   <div class="property-gallery owner-property-gallery">${art(l.kind||'house',l.hue||30)}<span class="listing-card-status ${vb(ownerStatus(l))}">${esc(ownerStatus(l))}</span></div>
    <header class="property-heading"><div><span class="chip">Ref ${esc(l.ref)}</span><h1>${esc(l.title)}</h1><p>${esc([l.area,l.city,l.code].filter(Boolean).join(', '))}</p></div><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub||'Unpublished')}</span></header>
    <div class="property-facts">${facts.map(([label,value])=>`<div><small>${propertyIcon(label)}${label}</small><b>${esc(value)}</b></div>`).join('')}</div>
    <section class="property-section"><h2>About this property</h2><p>${esc(l.desc||'No description has been added yet.')}</p></section>
@@ -329,6 +329,15 @@ const GROUPS=[['all','All'],['Published','Published'],['Approved','Approved'],['
 let dtab='all';
 const grp=l=>l.pub==='Archived'?'Archived':['Sold','Let Agreed','Withdrawn'].includes(l.pub)?'Closed':l.ver==='Approved'?l.pub==='Published'?'Published':'Approved':['Submitted','Under Review'].includes(l.ver)?'Pending Review':l.ver;
 const vb=v=>({Approved:'ok','Changes Requested':'wa','Pending Review':'in',Submitted:'in','Under Review':'in',Rejected:'no',Suspended:'no',Draft:''}[v]??'');
+const ownerStatus=l=>['Sold','Let Agreed','Withdrawn'].includes(l.pub)?l.pub:l.ver;
+const listingDetails=l=>{
+ const facts=[];
+ if(Number(l.beds)>0)facts.push([l.beds,Number(l.beds)===1?'bed':'beds']);
+ if(Number(l.baths)>0)facts.push([l.baths,Number(l.baths)===1?'bath':'baths']);
+ if(Number(l.size)>0)facts.push([Number(l.size).toLocaleString('en-GB'),'sq ft']);
+ if(l.cat)facts.push([l.cat,'type']);
+ return facts.map(([value,label])=>`<span><b>${esc(value)}</b><small>${esc(label)}</small></span>`).join('');
+};
 function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`),companyBookings=$(`#${prefix}company-booking-list`);if(!dtabs||!dlist)return;
  const published=own.filter(l=>l.ver==='Approved'&&l.pub==='Published');
@@ -337,16 +346,17 @@ function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${options.map(({k,t,n})=>`<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`).join('')}</select></label>`;
  $(`#${prefix}dtabs select`).onchange=e=>{dtab=e.target.value;renderDash(prefix)};
  const list=dtab==='all'?own:dtab==='Published'?own.filter(l=>l.ver==='Approved'&&l.pub==='Published'):own.filter(l=>grp(l)===dtab);
- dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[],hist=Array.isArray(l.hist)?l.hist:[];
-  if(!['Sold','Let Agreed','Withdrawn'].includes(l.pub))acts.push(['edit','Edit']);
-  if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
+ dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[];
+  const closed=['Sold','Let Agreed','Withdrawn'].includes(l.pub);
+  if(!closed)acts.push(['edit','Edit'],['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold']);
+  if(g==='Published'&&l.pub==='Published')acts.push(['withdraw','Withdraw'],['boost','Boost']);
   if(l.pub!=='Archived'&&!['Sold','Let Agreed','Withdrawn'].includes(l.pub))acts.push(['archive','Archive']);
   acts.push(['delete','Delete']);
-  return `<article class="lrow"><div class="th" data-open="${esc(l.ref)}" role="link" tabindex="0" aria-label="View details for ${esc(l.title)}">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
+  return `<article class="lrow"><div class="th" data-open="${esc(l.ref)}" role="link" tabindex="0" aria-label="View details for ${esc(l.title)}">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(ownerStatus(l))}">${esc(ownerStatus(l))}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
   <div class="listing-card-body"><div class="listing-card-details"><p class="listing-card-ref">Ref ${esc(l.ref)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
   <div class="listing-card-badges"><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
-  <div class="hist">${hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
+  <div class="listing-card-specs" aria-label="Property details">${listingDetails(l)}</div></div>
   <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details <span aria-hidden="true">→</span></a>
   <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));

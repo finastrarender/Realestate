@@ -503,6 +503,10 @@ b,strong{font-weight:400}
 .listing-card-details{display:grid;gap:6px}
 .listing-card-ref{color:var(--mut);font-size:12px;line-height:1.45}
 .listing-card-badges{display:flex;flex-wrap:wrap;gap:6px}
+.listing-card-specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.listing-card-specs>span{display:grid;align-content:center;gap:3px;min-width:0;padding:9px 10px;border:1px solid rgba(22,20,21,.07);border-radius:11px;background:var(--soft)}
+.listing-card-specs b{overflow-wrap:anywhere;color:var(--ink);font:500 12px/1.2 var(--hd)}
+.listing-card-specs small{color:var(--mut);font-size:9px;letter-spacing:.04em;text-transform:uppercase}
 .listing-card-grid .lrow .acts{justify-content:flex-start;max-width:none;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
 .listing-card-details-link{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:var(--ink);font:300 13px var(--hd);text-decoration:none}
 .listing-card-details-link:hover{text-decoration:underline;text-underline-offset:3px}
