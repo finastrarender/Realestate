@@ -873,7 +873,7 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .owner-request-filter select{padding:0 25px 0 9px;background-position:right 8px center;background-size:12px}
 .owner-request-panel>.scroll{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .owner-viewing-table{width:100%;min-width:900px;margin:0;border-collapse:collapse;table-layout:fixed}
-.owner-viewing-table thead th{padding:11px 9px;background:#fff;color:#686868;font-size:10px;font-weight:400;text-align:left;vertical-align:middle;white-space:nowrap}
+.owner-viewing-table thead th{padding:11px 9px;background:rgba(0,0,0,.03);color:#686868;font-size:10px;font-weight:400;text-align:left;vertical-align:middle;white-space:nowrap}
 .owner-viewing-table tbody td{padding:11px 9px;vertical-align:middle;font-size:11px;line-height:1.4}
 .owner-viewing-table tbody tr:not([hidden]):hover{background:#fcfcfc}
 .owner-sort-mark{margin-left:3px;color:#929292;font-size:10px}
