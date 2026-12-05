@@ -865,12 +865,12 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .owner-request-heading h2{font:500 15px var(--hd);color:var(--ink)}
 .owner-request-heading p{margin-top:5px;color:var(--mut);font-size:11px}
 .owner-request-toolbar{display:flex;align-items:center;gap:10px}
-.owner-request-search{position:relative;display:block;width:min(100%,250px)}
+.owner-request-search{position:relative;display:block;width:min(100%,210px)}
 .owner-request-search svg{position:absolute;top:50%;left:10px;width:14px;height:14px;transform:translateY(-50%);fill:none;stroke:#9a9a9a;stroke-width:1.6}
 .owner-request-search input,.owner-request-filter select,.owner-request-page-controls select{width:100%;height:36px;padding:0 11px;border:1px solid #e5e5e5;border-radius:8px;background-color:#fff;color:var(--ink);font:400 11px var(--hd)}
 .owner-request-search input{padding-left:31px}
-.owner-request-filter{display:block;width:100px;flex:none}
-.owner-request-filter select{padding:0 25px 0 9px;background-position:right 8px center;background-size:12px}
+.owner-request-filter{display:block;width:90px;flex:none}
+.owner-request-filter select{padding:0 22px 0 8px;background-position:right 7px center;background-size:11px;font-size:10px}
 .owner-request-panel>.scroll{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .owner-viewing-table{width:100%;min-width:900px;margin:0;border-collapse:collapse;table-layout:fixed}
 .owner-viewing-table thead th{padding:11px 9px;background:rgba(0,0,0,.03);color:#686868;font-size:10px;font-weight:400;text-align:left;vertical-align:middle;white-space:nowrap}
