@@ -892,7 +892,7 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .booking-main h2{margin-top:10px;font-size:19px;letter-spacing:-.35px}
 .booking-location{margin-top:8px;color:var(--mut);font-size:12px}
 .booking-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px;padding-top:14px;border-top:1px solid rgba(22,20,21,.08)}
-.booking-info div{display:grid;gap:5px;align-content:start;min-width:0}
+.booking-info div{display:grid;gap:5px;align-content:start;min-width:0;padding:10px 12px;border:1px solid rgba(22,20,21,.04);border-radius:12px;background:rgba(0,0,0,.03)}
 .booking-info span{color:var(--mut);font-size:10px}
 .booking-info b{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
 .booking-response{margin-top:12px;color:#5d6570;font-size:11px;line-height:1.4}
