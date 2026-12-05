@@ -861,11 +861,24 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .booking-card{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr) minmax(190px,230px);min-height:220px;overflow:hidden;margin:0;border:1px solid rgba(22,20,21,.08);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(22,20,21,.06)}
 #booking-list,#hub-booking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .owner-viewing-section>h2{margin-bottom:8px}
-.owner-viewing-table{min-width:920px;margin-top:14px}
-.owner-viewing-table td{vertical-align:middle}
-.owner-viewing-contact{display:grid;margin-top:4px;color:var(--mut);font-size:12px;overflow-wrap:anywhere}
-.owner-viewing-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:250px}
+.owner-request-panel{margin-top:14px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 28px rgba(22,20,21,.045)}
+.owner-request-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.owner-request-search{display:block;width:min(100%,290px)}
+.owner-request-search input,.owner-request-filter select{width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:400 13px var(--hd)}
+.owner-request-filter{display:block;width:160px}
+.owner-request-panel>.scroll{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.owner-viewing-table{width:100%;min-width:940px;margin:0;border-collapse:collapse}
+.owner-viewing-table thead th{padding:13px 14px;background:#fafafa;font-size:12px;font-weight:500;white-space:nowrap}
+.owner-viewing-table tbody td{padding:14px;vertical-align:middle;font-size:13px;line-height:1.45}
+.owner-viewing-table tbody tr:not([hidden]):hover{background:#fafafa}
+.owner-viewing-table tbody td:first-child strong{font-weight:500}
+.owner-viewing-contact{display:grid;margin-top:4px;color:var(--mut);font-size:11px;overflow-wrap:anywhere}
+.owner-viewing-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:175px}
 .owner-viewing-actions .btn{white-space:normal;text-align:center}
+.owner-request-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+.owner-request-pages{display:flex;align-items:center;gap:9px}
+.owner-request-pages .btn{min-height:34px;padding:7px 11px;font-size:12px}
+.owner-request-pages .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .owner-demo-tag{display:table;margin-top:5px;padding:3px 7px;border-radius:999px;background:#edf3ee;color:#46644f;font-size:10px;font-weight:500;line-height:1.3}
 .owner-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:14px}
 .owner-history-card{display:flex;align-items:flex-start;gap:12px;min-width:0;min-height:110px;padding:15px;border:1px solid rgba(22,20,21,.08);border-radius:16px;background:linear-gradient(145deg,#fff,#faf9f7);box-shadow:0 8px 22px rgba(22,20,21,.045)}
@@ -874,6 +887,7 @@ section[data-view="contact"].on>.wrap.contact-page{width:100%;max-width:none;mar
 .owner-history-copy .badge{max-width:100%;overflow-wrap:anywhere}
 .owner-history-date{color:var(--ink);font:400 13px/1.45 var(--hd)}
 .owner-history-copy small{color:var(--mut);font-size:12px}
+@media(max-width:560px){.owner-request-toolbar{align-items:stretch;flex-direction:column;padding:12px}.owner-request-search,.owner-request-filter{width:100%}.owner-request-pagination{align-items:stretch;flex-direction:column;padding:12px}.owner-request-pages{justify-content:space-between}}
 .booking-card{grid-template-columns:minmax(0,1fr);min-height:0}
 .booking-photo{height:210px;min-height:210px}
 .booking-main{padding:18px 20px}

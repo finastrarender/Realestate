@@ -260,13 +260,13 @@ function renderOwnerProperty(l){
    <section class="property-section"><h2>About this property</h2><p>${esc(l.desc||'No description has been added yet.')}</p></section>
    ${l.fb?`<section class="property-section"><h2>Reviewer feedback</h2><p>${esc(l.fb)}</p></section>`:''}
    ${l.amen?.length?`<section class="property-section"><h2>Building amenities</h2><div class="property-amenities">${l.amen.map(a=>`<span>${propertyIcon(a)}${esc(a)}</span>`).join('')}</div></section>`:''}
-   <section class="property-section owner-viewing-section"><h2>Viewing requests</h2><p class="note">Manage requests for this listing.</p><div id="owner-viewing-requests">${ownerViewingRequests(l)}</div></section>
+   <section class="property-section owner-viewing-section"><h2>Viewing requests</h2><p class="note">Manage requests for this listing.</p><div id="owner-viewing-requests"></div></section>
    <section class="property-section owner-history-section"><h2>Listing history</h2><div class="owner-history-grid">${(Array.isArray(l.hist)?l.hist:[]).map((h,i)=>`<article class="owner-history-card"><span class="owner-history-step">${String(i+1).padStart(2,'0')}</span><div class="owner-history-copy"><span class="badge ${vb(h.s)}">${esc(h.s)}</span><span class="owner-history-date">${esc(h.at||'Date not recorded')}</span><small>By ${esc(h.by||'—')}</small></div></article>`).join('')||'<div class="empty">No listing updates yet.</div>'}</div></section>
   </main>
   <aside class="property-sidebar"><div class="property-price-card"><span class="property-eyebrow">${l.purpose==='Rent'?'Rental price':'Asking price'}</span><div class="property-price">${money(l.price||0)}${l.freq?`<small>${per(l)}</small>`:''}</div><p class="property-reference">Reference ${esc(l.ref)}</p><div class="property-breakdown"><h2>Listing status</h2><div><span>Review</span><b>${esc(l.ver||'Draft')}</b></div><div><span>Visibility</span><b>${esc(l.pub||'Unpublished')}</b></div><div><span>Property type</span><b>${esc(l.cat||'—')}</b></div></div>${sold?'<p class="note">This listing is no longer active.</p>':''}</div></aside>
  </div>`;
  $('#prop').querySelectorAll('[data-owner-action]').forEach(button=>button.onclick=()=>ownerAct(button.dataset.ownerAction,l.ref));
- $('#owner-viewing-requests').querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
+ renderOwnerViewingTable(l);
 }
 function ownerViewingRequests(l){
  let requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
@@ -279,15 +279,42 @@ function ownerViewingRequests(l){
   if(demos.length){S.enq.unshift(...demos);save()}
   requests=S.enq.filter(q=>q.type==='viewing'&&q.ref===l.ref);
  }
- if(!requests.length)return'<div class="empty">No viewing requests for this listing yet.</div>';
- return `<div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Time</th><th>Status</th><th>Message</th><th>Management</th></tr></thead><tbody>${requests.map(q=>{
+ return requests;
+}
+function renderOwnerViewingTable(l){
+ const root=$('#owner-viewing-requests'),requests=ownerViewingRequests(l);
+ const statuses=[...new Set(requests.map(q=>q.status||'Requested'))];
+ const rows=requests.map(q=>{
   const requester=q.name||q.requesterName||'Name not provided',contact=[q.email,q.phone].filter(Boolean).map(value=>`<span>${esc(value)}</span>`).join('');
+  const status=q.status||'Requested';
   const actions=[];
   if(q.status==='Requested')actions.push(`<button class="btn s" type="button" data-viewing-action="confirm" data-id="${esc(q.id)}">Confirm</button>`);
   if(!['Cancelled','Completed'].includes(q.status))actions.push(`<button class="btn w s" type="button" data-viewing-action="reschedule" data-id="${esc(q.id)}">Suggest another time</button>`);
   if(q.status==='Cancellation requested')actions.push(`<button class="btn w s" type="button" data-viewing-action="cancel" data-id="${esc(q.id)}">Approve cancellation</button>`);
-  return `<tr><td><strong>${esc(requester)}</strong>${q.demo?'<span class="owner-demo-tag">Demo request</span>':''}<small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td>${esc(formatBookingDate(q.date))}</td><td>${esc(q.time||'To be confirmed')}</td><td><span class="badge ${q.status==='Confirmed'?'ok':''}">${esc(q.status||'Requested')}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
- }).join('')}</tbody></table></div>`;
+  const searchable=[requester,q.email,q.phone,q.date,q.time,status,q.msg].filter(Boolean).join(' ').toLowerCase();
+  return `<tr data-status="${esc(status)}" data-search="${esc(searchable)}"><td><strong>${esc(requester)}</strong>${q.demo?'<span class="owner-demo-tag">Demo request</span>':''}<small class="owner-viewing-contact">${contact||'No contact details'}</small></td><td><strong>${esc(formatBookingDate(q.date))}</strong><small class="owner-viewing-contact">${esc(q.time||'To be confirmed')}</small></td><td><span class="badge ${status==='Confirmed'?'ok':''}">${esc(status)}</span></td><td>${esc(q.msg||'—')}</td><td><div class="owner-viewing-actions">${actions.join('')||'—'}</div></td></tr>`;
+ }).join('');
+ root.innerHTML=`<div class="owner-request-panel"><div class="owner-request-toolbar"><label class="owner-request-search"><span class="sr">Search viewing requests</span><input type="search" data-request-search placeholder="Search requests"></label><label class="owner-request-filter"><span class="sr">Filter by status</span><select data-request-status><option value="all">All statuses</option>${statuses.map(status=>`<option value="${esc(status)}">${esc(status)}</option>`).join('')}</select></label></div><div class="scroll"><table class="owner-viewing-table"><thead><tr><th>Requester</th><th>Viewing date</th><th>Status</th><th>Message</th><th>Actions</th></tr></thead><tbody>${rows}<tr data-request-empty hidden><td colspan="5">No requests match your search.</td></tr></tbody></table></div><div class="owner-request-pagination"><span data-request-count></span><div class="owner-request-pages"><button class="btn w s" type="button" data-request-prev disabled>Previous</button><span data-request-page></span><button class="btn w s" type="button" data-request-next disabled>Next</button></div></div></div>`;
+ const search=root.querySelector('[data-request-search]'),filter=root.querySelector('[data-request-status]');
+ const bodyRows=[...root.querySelectorAll('tbody tr[data-status]')],emptyRow=root.querySelector('[data-request-empty]'),count=root.querySelector('[data-request-count]'),pageLabel=root.querySelector('[data-request-page]'),previous=root.querySelector('[data-request-prev]'),next=root.querySelector('[data-request-next]');
+ let page=0;
+ const update=()=>{
+  const query=search.value.trim().toLowerCase(),selected=filter.value;
+  const matching=bodyRows.filter(row=>(!query||row.dataset.search.includes(query))&&(selected==='all'||row.dataset.status===selected));
+  const pageCount=Math.max(1,Math.ceil(matching.length/10));page=Math.min(page,pageCount-1);
+  const visible=new Set(matching.slice(page*10,(page+1)*10));
+  bodyRows.forEach(row=>row.hidden=!visible.has(row));
+  emptyRow.hidden=matching.length>0;
+  count.textContent=matching.length?`Showing ${page*10+1}–${Math.min((page+1)*10,matching.length)} of ${matching.length} requests`:'No requests match your search.';
+  pageLabel.textContent=`Page ${page+1} of ${pageCount}`;
+  previous.disabled=page===0;next.disabled=page>=pageCount-1;
+ };
+ search.oninput=()=>{page=0;update()};
+ filter.onchange=()=>{page=0;update()};
+ previous.onclick=()=>{page--;update()};
+ next.onclick=()=>{page++;update()};
+ root.querySelectorAll('[data-viewing-action]').forEach(button=>button.onclick=()=>ownerViewingAction(button.dataset.viewingAction,button.dataset.id,l.ref));
+ update();
 }
 function ownerViewingAction(action,id,ref){
  const q=S.enq.find(item=>item.id===id&&item.ref===ref&&item.type==='viewing'),l=(S.own||[]).find(item=>item.ref===ref);
