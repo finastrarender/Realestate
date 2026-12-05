@@ -391,6 +391,10 @@ textarea{min-height:110px;resize:vertical}
 .property-toolbar>a:hover,.property-related-heading>a:hover{text-decoration:underline;text-underline-offset:3px}
 .property-actions{justify-content:flex-end}
 .property-gallery{position:relative;display:grid;grid-template-columns:1.55fr .72fr .72fr;grid-template-rows:repeat(2,minmax(125px,1fr));gap:9px;overflow:hidden;aspect-ratio:1.8;border-radius:20px;background:#f2f2f2}
+.owner-property-gallery{display:block;aspect-ratio:1.8}
+.owner-property-gallery>svg{display:block;width:100%;height:100%;object-fit:cover}
+.owner-property-layout .property-toolbar{align-items:flex-start}
+.owner-property-layout .property-actions{flex-wrap:wrap}
 .property-photo{min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:var(--soft)}
 .property-photo:first-child{grid-row:span 2}
 .property-photo img,.property-photo svg{display:block;width:100%;height:100%;object-fit:cover}
@@ -483,6 +487,7 @@ b,strong{font-weight:400}
 .listing-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .listing-card-grid .lrow{display:flex;min-width:0;flex-direction:column;gap:0;overflow:hidden;padding:0;border:1px solid rgba(22,20,21,.09);border-radius:24px;background:#fff;box-shadow:0 12px 32px rgba(22,20,21,.07)}
 .listing-card-grid .lrow .th{position:relative;width:100%;aspect-ratio:1.8;border-radius:0;background:#d9dedb}
+.listing-card-grid .lrow .th[data-open]{cursor:pointer}
 .listing-card-grid .lrow .th::after{position:absolute;inset:30% 0 0;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.68) 100%);content:"";pointer-events:none}
 .listing-card-grid .lrow .th svg{transition:transform .5s}
 .listing-card-grid .lrow:hover .th svg{transform:scale(1.035)}
@@ -499,6 +504,8 @@ b,strong{font-weight:400}
 .listing-card-ref{color:var(--mut);font-size:12px;line-height:1.45}
 .listing-card-badges{display:flex;flex-wrap:wrap;gap:6px}
 .listing-card-grid .lrow .acts{justify-content:flex-start;max-width:none;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.listing-card-details-link{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:var(--ink);font:300 13px var(--hd);text-decoration:none}
+.listing-card-details-link:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.listing-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.listing-card-grid{grid-template-columns:1fr}}
 .fb{margin-top:10px;background:#f6e7c4;color:#4a3405;border-radius:10px;padding:10px 12px;font-size:14px}

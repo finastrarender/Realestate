@@ -109,6 +109,7 @@ function homeCard(l){
  <button class="home-card-cta" type="button" data-open="${l.ref}">View property</button></div></article>`}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){location.hash='property-'+o.dataset.open.toLowerCase();return}
  const f=e.target.closest('[data-fav]');if(f){const r=f.dataset.fav;if(S.favs.has(r)){S.favs.delete(r);toast('Removed from favourites')}else{S.favs.add(r);toast(S.user?'Saved to favourites':'Saved for this visit — sign in to keep favourites')}save();$$(`[data-fav="${r}"]`).forEach(b=>{b.classList.toggle('on',S.favs.has(r));b.setAttribute('aria-pressed',S.favs.has(r))});chrome();if(location.hash==='#favourites')renderFavs()}});
+document.addEventListener('keydown',e=>{const o=e.target.closest?.('[data-open]');if(o&&o.getAttribute('role')==='link'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='property-'+o.dataset.open.toLowerCase()}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-cmp]');if(c){const r=c.dataset.cmp;if(c.checked){if(S.cmp.size>=4){c.checked=false;toast('Compare up to 4 properties');return}S.cmp.add(r)}else S.cmp.delete(r);chrome()}});
 
 /* ---------- header ---------- */
@@ -208,7 +209,9 @@ const propertyIconPaths={
  amenity:'M12 3l2.2 5.2L20 10l-5.8 1.8L12 17l-2.2-5.2L4 10l5.8-1.8z'
 };
 const propertyIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${Object.hasOwn(propertyIconPaths,name)?propertyIconPaths[name]:propertyIconPaths.amenity}"/></svg>`;
-function renderProperty(ref){const l=L.find(x=>x.ref.toLowerCase()===ref)||(S.own||[]).find(x=>x.ref.toLowerCase()===ref&&false);
+function renderProperty(ref){const owned=S.user?(S.own||[]).find(x=>x.ref.toLowerCase()===ref):null;
+ if(owned){renderOwnerProperty(owned);return}
+ const l=L.find(x=>x.ref.toLowerCase()===ref);
  if(!l||!isPublic(l)){$('#prop').innerHTML=`<div class="empty"><h2 style="color:var(--ink)">This listing isn't available</h2><p style="margin:10px 0 20px">It may have been sold, let, withdrawn or is not published.</p><a class="btn" href="#search">Back to search</a></div>`;return}
  const co=COS.find(c=>c.id===l.co);
  const others=L.filter(x=>x.ref!==l.ref&&isPublic(x));
@@ -239,6 +242,27 @@ function renderProperty(ref){const l=L.find(x=>x.ref.toLowerCase()===ref)||(S.ow
  <section class="property-related"><div class="property-related-heading"><div><span class="chip">More to explore</span><h2>Properties you may like</h2></div><a href="#search">View all properties →</a></div><div class="cards three">${similar.map(homeCard).join('')}</div></section>`;
  const g=$('#gal'),step=d=>g.scrollBy({left:d*g.clientWidth,behavior:'smooth'});$('#gp')?.addEventListener('click',()=>step(-1));$('#gn')?.addEventListener('click',()=>step(1));g.tabIndex=0;g.onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
  $('#viewb').onclick=()=>enquiry(l,'viewing');
+}
+function renderOwnerProperty(l){
+ const sold=['Sold','Let Agreed','Withdrawn'].includes(l.pub);
+ const facts=[['Bedrooms',l.beds||'—'],['Bathrooms',l.baths||'—'],['Floor area',l.size?`${Number(l.size).toLocaleString('en-GB')} sq ft`:'—'],['Availability',l.avail||'—'],['Condition',l.cond||'—']];
+ const actions=[`<button class="btn s" type="button" data-owner-action="edit">Edit listing</button>`];
+ if(l.ver==='Approved'&&l.pub==='Published')actions.push(`<button class="btn w s" type="button" data-owner-action="sold">${l.purpose==='Rent'?'Mark let agreed':'Mark sold'}</button>`);
+ actions.push(`<button class="btn w s" type="button" data-owner-action="delete">Delete listing</button>`);
+ $('#prop').innerHTML=`<div class="property-layout owner-property-layout">
+  <main class="property-main">
+   <div class="property-toolbar"><a href="#dashboard">← Back to my listings</a><div class="property-actions">${actions.join('')}</div></div>
+   <div class="property-gallery owner-property-gallery">${art(l.kind||'house',l.hue||30)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span></div>
+   <header class="property-heading"><div><span class="chip">Ref ${esc(l.ref)}</span><h1>${esc(l.title)}</h1><p>${esc([l.area,l.city,l.code].filter(Boolean).join(', '))}</p></div><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub||'Unpublished')}</span></header>
+   <div class="property-facts">${facts.map(([label,value])=>`<div><small>${propertyIcon(label)}${label}</small><b>${esc(value)}</b></div>`).join('')}</div>
+   <section class="property-section"><h2>About this property</h2><p>${esc(l.desc||'No description has been added yet.')}</p></section>
+   ${l.fb?`<section class="property-section"><h2>Reviewer feedback</h2><p>${esc(l.fb)}</p></section>`:''}
+   ${l.amen?.length?`<section class="property-section"><h2>Building amenities</h2><div class="property-amenities">${l.amen.map(a=>`<span>${propertyIcon(a)}${esc(a)}</span>`).join('')}</div></section>`:''}
+   <section class="property-section"><h2>Listing history</h2><div class="hist">${(Array.isArray(l.hist)?l.hist:[]).map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')||'No updates yet.'}</div></section>
+  </main>
+  <aside class="property-sidebar"><div class="property-price-card"><span class="property-eyebrow">${l.purpose==='Rent'?'Rental price':'Asking price'}</span><div class="property-price">${money(l.price||0)}${l.freq?`<small>${per(l)}</small>`:''}</div><p class="property-reference">Reference ${esc(l.ref)}</p><div class="property-breakdown"><h2>Listing status</h2><div><span>Review</span><b>${esc(l.ver||'Draft')}</b></div><div><span>Visibility</span><b>${esc(l.pub||'Unpublished')}</b></div><div><span>Property type</span><b>${esc(l.cat||'—')}</b></div></div>${sold?'<p class="note">This listing is no longer active.</p>':''}</div></aside>
+ </div>`;
+ $('#prop').querySelectorAll('[data-owner-action]').forEach(button=>button.onclick=()=>ownerAct(button.dataset.ownerAction,l.ref));
 }
 function enquiry(l,type){const u=S.user||{};const tm=new Date(Date.now()+864e5*2).toISOString().slice(0,10);
  modal(`<div class="mtop"><div><p class="note">${l.ref}</p><h3>${type==='viewing'?'Request a viewing':'Send an enquiry'}</h3></div>${X}</div>
@@ -301,39 +325,43 @@ function seedOwner(){const existing=Array.isArray(S.own)?S.own:[];if(existing.so
  mk('UK-10512','Two-bed terrace, Bedminster','Changes Requested','Unpublished',{purpose:'Buy',cat:'House',kind:'house',hue:35,price:365000,freq:null,fb:'Please upload a clearer floor plan and proof of ownership (e.g. title register or council tax bill).',hist:[{s:'Submitted',at:'18 Nov 2026, 11:00',by:'You'},{s:'Changes Requested',at:'20 Nov 2026, 16:42',by:'Reviewer'}]}),
  mk('UK-D-0007','Studio near Temple Meads','Draft','Unpublished',{hist:[{s:'Draft',at:'22 Nov 2026, 19:30',by:'You'}]}),
  mk('UK-10388','Garage with storage','Rejected','Unpublished',{cat:'Warehouse',seg:'Commercial',kind:'warehouse',hue:210,price:180,fb:'Parking-only spaces are not accepted in this category.',hist:[{s:'Submitted',at:'1 Nov 2026, 08:00',by:'You'},{s:'Rejected',at:'3 Nov 2026, 12:30',by:'Reviewer'}]})];save()}
-const GROUPS=[['Published','Published'],['all','All'],['Approved','Approved'],['Pending Review','Pending'],['Rejected','Rejected'],['Changes Requested','Changes requested'],['Draft','Draft'],['Suspended','Suspended'],['Archived','Archived']];
-let dtab='Published',dtabInitialized=false;
-const grp=l=>l.pub==='Archived'?'Archived':l.ver==='Approved'?l.pub==='Published'?'Published':'Approved':['Submitted','Under Review'].includes(l.ver)?'Pending Review':l.ver;
+const GROUPS=[['all','All'],['Published','Published'],['Approved','Approved'],['Pending Review','Pending'],['Rejected','Rejected'],['Changes Requested','Changes requested'],['Draft','Draft'],['Suspended','Suspended'],['Archived','Archived'],['Closed','Closed']];
+let dtab='all';
+const grp=l=>l.pub==='Archived'?'Archived':['Sold','Let Agreed','Withdrawn'].includes(l.pub)?'Closed':l.ver==='Approved'?l.pub==='Published'?'Published':'Approved':['Submitted','Under Review'].includes(l.ver)?'Pending Review':l.ver;
 const vb=v=>({Approved:'ok','Changes Requested':'wa','Pending Review':'in',Submitted:'in','Under Review':'in',Rejected:'no',Suspended:'no',Draft:''}[v]??'');
 function renderDash(prefix=''){const own=(S.own||[]).filter(l=>l.cty==='UK');
  const dtabs=$(`#${prefix}dtabs`),dlist=$(`#${prefix}dlist`),companyBookings=$(`#${prefix}company-booking-list`);if(!dtabs||!dlist)return;
  const published=own.filter(l=>l.ver==='Approved'&&l.pub==='Published');
  const options=GROUPS.map(([k,t])=>({k,t,n:k==='all'?own.length:k==='Published'?published.length:own.filter(l=>grp(l)===k).length})).filter(({k,n})=>k==='all'||k==='Published'||k==='Rejected'||n>0);
- if(!dtabInitialized&&!published.length&&own.length)dtab='all';
  if(!options.some(({k})=>k===dtab))dtab=published.length?'Published':own.length?'all':'Published';
- dtabInitialized=true;
  dtabs.innerHTML=`<label class="listing-status-filter"><span class="sr">Filter listings</span><select aria-label="Filter listings">${options.map(({k,t,n})=>`<option value="${k}" ${dtab===k?'selected':''}>${t} (${n})</option>`).join('')}</select></label>`;
  $(`#${prefix}dtabs select`).onchange=e=>{dtab=e.target.value;renderDash(prefix)};
  const list=dtab==='all'?own:dtab==='Published'?own.filter(l=>l.ver==='Approved'&&l.pub==='Published'):own.filter(l=>grp(l)===dtab);
  dlist.innerHTML=list.length?`<div class="listing-card-grid">${list.map(l=>{const g=grp(l),acts=[],hist=Array.isArray(l.hist)?l.hist:[];
-  if(['Draft','Changes Requested'].includes(l.ver))acts.push(['edit','Edit & '+(l.ver==='Draft'?'submit':'resubmit')]);
+  if(!['Sold','Let Agreed','Withdrawn'].includes(l.pub))acts.push(['edit','Edit']);
   if(g==='Published'&&l.pub==='Published')acts.push(['sold',l.purpose==='Rent'?'Mark let agreed':'Mark sold'],['withdraw','Withdraw'],['boost','Boost']);
-  if(g==='Published'&&l.pub!=='Published'&&l.pub!=='Archived')acts.push(['renew','Request renewal']);
-  if(l.pub!=='Archived')acts.push(['archive','Archive']);
-  return `<article class="lrow"><div class="th">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
+  if(l.pub!=='Archived'&&!['Sold','Let Agreed','Withdrawn'].includes(l.pub))acts.push(['archive','Archive']);
+  acts.push(['delete','Delete']);
+  return `<article class="lrow"><div class="th" data-open="${esc(l.ref)}" role="link" tabindex="0" aria-label="View details for ${esc(l.title)}">${art(l.kind,l.hue)}<span class="listing-card-status ${vb(l.ver)}">${esc(l.ver)}</span><span class="listing-card-image-copy"><strong>${esc(l.title)}</strong><span>${esc(l.area)}, ${esc(l.city)}</span></span></div>
   <div class="listing-card-body"><div class="listing-card-details"><p class="listing-card-ref">Ref ${esc(l.ref)} · ${money(l.price,l.cty)}${l.freq?' '+per(l):''}</p>
   <div class="listing-card-badges"><span class="badge ${l.pub==='Published'?'ok':''}">Visibility: ${esc(l.pub)}</span>${l.boost?'<span class="badge wa">Featured boost</span>':''}</div>
   ${l.fb?`<div class="fb"><b>Reviewer feedback:</b> ${esc(l.fb)}</div>`:''}
   <div class="hist">${hist.map(h=>`${esc(h.s)} · ${esc(h.at)} · ${esc(h.by)}`).join(' → ')}</div></div>
+  <a class="listing-card-details-link" href="#property-${esc(l.ref.toLowerCase())}">View listing details <span aria-hidden="true">→</span></a>
   <div class="acts">${acts.map(([k,t])=>`<button class="btn ${k==='edit'?'':'w'} s" type="button" data-act="${k}" data-ref="${esc(l.ref)}">${t}</button>`).join('')}</div></div></article>`}).join('')}</div>`:'<div class="empty">Nothing in this group.</div>';
  $$(`#${prefix}dlist [data-act]`).forEach(b=>b.onclick=()=>ownerAct(b.dataset.act,b.dataset.ref));
  if(prefix==='hub-')companyBookings?.replaceChildren();else renderCompanyBookings(companyBookings)}
-function ownerAct(k,ref){const l=S.own.find(x=>x.ref===ref);const log=s=>l.hist.push({s,at:now(),by:'You'});
+function ownerAct(k,ref){const l=(S.own||[]).find(x=>x.ref===ref);if(!l)return;const log=s=>{l.hist=Array.isArray(l.hist)?l.hist:[];l.hist.push({s,at:now(),by:'You'})};
  if(k==='edit'){S.draft=Object.assign({},l,{editing:ref});store.set('draft',S.draft);wstep=0;location.hash='add-property';return}
  if(k==='boost'){location.hash='plans';return}
  const lab={sold:l.purpose==='Rent'?'Let Agreed':'Sold',withdraw:'Withdrawn',renew:'Renewal requested',archive:'Archived'}[k];
- modal(`<div class="mtop"><h3>${k==='renew'?'Request renewal?':`Mark as ${lab}?`}</h3>${X}</div><p style="color:var(--mut)">${k==='renew'?'We will send this listing for renewal under your current plan.':'This removes the listing from public search and the map straight away.'}</p><div style="display:flex;gap:8px"><button class="btn" type="button" id="ok">Confirm</button><button class="btn g" type="button" data-close>Cancel</button></div>`);
- $('#ok').onclick=()=>{if(k==='renew'){log('Renewal requested');notify('Renewal requested',`${l.title} (${l.ref})`)}else{l.pub=lab;log(lab)}save();closeModal();renderDash();renderDash('hub-');toast('Status updated')}}
+ if(k==='delete'){
+  modal(`<div class="mtop"><h3>Delete this listing?</h3>${X}</div><p style="color:var(--mut)">“${esc(l.title)}” will be permanently removed from your listings in this browser.</p><div style="display:flex;gap:8px"><button class="btn" type="button" id="ok">Delete listing</button><button class="btn g" type="button" data-close>Cancel</button></div>`);
+  $('#ok').onclick=()=>{S.own=S.own.filter(x=>x.ref!==ref);save();closeModal();renderDash();renderDash('hub-');if(location.hash===`#property-${ref.toLowerCase()}`)location.hash='dashboard';toast('Listing deleted')};
+  return
+ }
+ modal(`<div class="mtop"><h3>Mark as ${lab}?</h3>${X}</div><p style="color:var(--mut)">This removes the listing from public search and the map straight away.</p><div style="display:flex;gap:8px"><button class="btn" type="button" id="ok">Confirm</button><button class="btn g" type="button" data-close>Cancel</button></div>`);
+ $('#ok').onclick=()=>{l.pub=lab;log(lab);save();closeModal();renderDash();renderDash('hub-');if(location.hash===`#property-${ref.toLowerCase()}`)renderProperty(ref.toLowerCase());toast('Status updated')}}
 
 /* ---------- add property wizard ---------- */
 const WS=['Purpose & category','Title & description','Price','Address','Specifications','Photos','Ownership & contact','Preview & submit'];
@@ -369,10 +397,10 @@ function renderWiz(){if(S.draft?.cty&&S.draft.cty!=='UK'){S.draft=null;store.set
  $('#wform [name=seg]')?.addEventListener('change',()=>{grab();d.cat=CATS[d.seg][0];d.dwellingType='';renderWiz()});$('#wform [name=cat]')?.addEventListener('change',()=>{grab();d.dwellingType='';renderWiz()});$('#wform [name=purpose]')?.addEventListener('change',grab)}
 function drawThumbs(){const t=$('#thumbs');if(!t)return;t.innerHTML=files.map((f,i)=>`<div>${f.p>=100?`<img src="${f.url}" alt="${esc(f.name)}">`:`<span style="position:absolute;inset:8px">${esc(f.name)}</span><div class="prog"><i style="width:${f.p}%"></i></div>`}${f.p>=100?`<button class="fav" type="button" data-rm="${i}" aria-label="Remove photo" style="width:30px;height:30px;top:6px;right:6px">×</button>`:''}</div>`).join('');$$('[data-rm]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.rm,1);drawThumbs()})}
 function grab(){const d=S.draft,f=$('#wform');f.querySelectorAll('input[name],select[name],textarea[name]').forEach(i=>{if(i.name==='amen')return;if(i.type==='checkbox')d[i.name]=i.checked;else d[i.name]=i.name==='code'?i.value.toUpperCase().trim():i.value});if(f.querySelector('[name=amen]'))d.amen=$$('#wform [name=amen]:checked').map(x=>x.value)}
-const toListing=(d,ref,o={})=>({ref,title:d.title||'Untitled listing',cty:'UK',purpose:d.purpose,seg:d.seg,cat:d.cat,dwellingType:d.cat==='Flat/Apartment'?'Flat':d.cat==='Plot/Land'?'Land':d.dwellingType||'',city:d.city||'—',area:d.area||'—',code:d.code,price:+d.price||0,freq:d.purpose==='Rent'?(d.freq||'pcm'):null,beds:+d.beds||0,baths:+d.baths||0,size:+d.size||0,kind:d.cat==='House'?'house':d.cat==='Plot/Land'?'plot':d.cat==='Flat/Apartment'?'flat':d.cat.toLowerCase(),hue:o.hue||30,fb:'',hist:o.hist||[]});
+const toListing=(d,ref,o={})=>({ref,title:d.title||'Untitled listing',cty:'UK',purpose:d.purpose,seg:d.seg,cat:d.cat,dwellingType:d.cat==='Flat/Apartment'?'Flat':d.cat==='Plot/Land'?'Land':d.dwellingType||'',city:d.city||'—',area:d.area||'—',code:d.code,price:+d.price||0,freq:d.purpose==='Rent'?(d.freq||'pcm'):null,beds:+d.beds||0,baths:+d.baths||0,size:+d.size||0,kind:d.cat==='House'?'house':d.cat==='Plot/Land'?'plot':d.cat==='Flat/Apartment'?'flat':d.cat.toLowerCase(),hue:o.hue||30,desc:d.desc||'',avail:d.avail||'Available now',cond:d.cond||'—',furn:d.furn||'—',parking:!!d.parking,amen:Array.isArray(d.amen)?d.amen:[],doc:d.doc||o.doc||'',fb:'',hist:Array.isArray(o.hist)?o.hist:[]});
 $('#wform').addEventListener('submit',e=>{e.preventDefault();if(!validate(e.target))return;grab();const d=S.draft;
  if(wstep===5&&!files.some(f=>f.p>=100)){toast('Add at least one photo (wait for uploads to finish)');return}
- if(wstep===6&&!d.doc){toast('Upload proof of ownership or authority to continue');return}
+ if(wstep===6&&!d.doc&&!d.editing){toast('Upload proof of ownership or authority to continue');return}
  if(wstep<WS.length-1){wstep++;store.set('draft',d);renderWiz();window.scrollTo({top:0});return}
  const isNew=!d.editing||/-D-/.test(d.editing);const ref=isNew?'UK-'+(10600+Math.floor(Math.random()*400)):d.editing;
  S.own=S.own||[];let o=S.own.find(x=>x.ref===d.editing);if(o){Object.assign(o,toListing(d,ref,o))}else{o=toListing(d,ref);S.own.unshift(o)}
